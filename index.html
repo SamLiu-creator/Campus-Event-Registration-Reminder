@@ -107,24 +107,27 @@
   .warn{margin:8px 0 0;background:#fff4e5;color:#8a3b00;border-radius:10px;padding:10px;font-size:14px;font-weight:600}
 
   /* calendar */
-  .weeknav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
-  .weeknav b{font-size:16px}
-  .legend{display:flex;gap:10px;font-size:12px;margin:8px 0 10px;flex-wrap:wrap}
-  .legend span{display:inline-flex;align-items:center;gap:4px}
-  .legend i{width:12px;height:12px;border-radius:3px;border-left:3px solid}
-  .day{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
-  .day h3{margin:0 0 6px;font-size:14px}
-  .day.today h3::after{content:" · today";color:var(--primary);font-weight:600}
-  .grid{position:relative}
-  .hr{position:absolute;left:0;right:0;border-top:1px solid #edf0f4;font-size:10px;color:#98a1b0}
-  .hr span{position:relative;top:-7px;background:#fff;padding-right:4px}
-  .item{position:absolute;border-radius:6px;padding:3px 5px;font-size:11.5px;line-height:1.25;overflow:hidden;border-left:4px solid;text-align:left;color:var(--ink);border-top:0;border-right:0;border-bottom:0}
-  .item .k{display:block;font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
-  .item b{display:block}
-  .k-class{background:var(--class-bg);border-color:var(--class-bd)} .k-class .k{color:var(--class-bd)}
-  .k-reg{background:var(--reg-bg);border-color:var(--reg-bd)} .k-reg .k{color:var(--reg-bd)}
-  .k-sav{background:var(--sav-bg);border-color:var(--sav-bd)} .k-sav .k{color:#8a5a12}
-  .infobar{background:#eef3f9;border-radius:10px;padding:10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .wk{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .wk button{background:#fff;border:1px solid var(--line);border-radius:8px;width:34px;height:30px;font-size:16px;color:var(--ink)}
+  .wk .lbl{font-weight:650;font-variant-numeric:tabular-nums}
+  .days{display:flex;gap:4px;margin-bottom:10px}
+  .dbtn{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:11.5px;text-align:center;color:var(--muted)}
+  .dbtn b{display:block;font-size:15px;color:var(--ink)}
+  .dbtn.cur{background:var(--ink);color:#cfd5e0;border-color:var(--ink)}
+  .dbtn.cur b{color:#fff}
+  .dbtn .dots{height:8px;display:flex;justify-content:center;gap:2px;margin-top:2px}
+  .dot{width:6px;height:6px;border-radius:3px}
+  .legend{display:flex;gap:12px;font-size:12px;margin:0 0 8px;color:var(--muted)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .tl{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .hr{position:absolute;left:0;right:0;border-top:1px solid #eef0f4;font-size:10.5px;color:#9aa3b2}
+  .hr span{position:absolute;left:6px;top:-7px;background:#fff;padding-right:4px;font-variant-numeric:tabular-nums}
+  .blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11.5px;line-height:1.3;overflow:hidden;border:0;border-left:4px solid;text-align:left;color:var(--ink);font-family:inherit}
+  .blk b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+  .blk.class{background:var(--class-bg);border-color:var(--class-bd)}
+  .blk.reg{background:var(--reg-bg);border-color:var(--reg-bd);cursor:pointer}
+  .blk.sav{background:var(--sav-bg);border:1.5px dashed var(--sav-bd);border-left:4px solid var(--sav-bd);cursor:pointer}
+  .infobar{background:#eef3f9;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
   /* organizer */
   .form label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
@@ -280,7 +283,7 @@ let S = freshState();
 try { const raw = localStorage.getItem(STORE); if(raw) S = Object.assign(freshState(), JSON.parse(raw)); } catch(e){}
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
 
-const ui = { tab:'events', eventId:null, from:'events', filter:'all', week:null, sheet:false, impMsg:'', orgMsg:null };
+const ui = { tab:'events', eventId:null, from:'events', filter:'all', week:null, calDay:null, sheet:false, impMsg:'', orgMsg:null };
 
 /* ================= derived event facts ================= */
 const byId = id => S.events.find(e => e.id===id);
@@ -496,39 +499,54 @@ function eventPage(){
 
 /* ---------- calendar (S21) ---------- */
 function weekStart(){ if(ui.week!=null) return ui.week; const d = dayStart(S.clock); return d - U(d).getUTCDay()*DAY; }
+function itemsForDay(d){
+  const wdn = WD[U(d).getUTCDay()], items = [];
+  S.classes.filter(c => c.day===wdn).forEach(c => items.push({ s:hmToMin(c.start), e:hmToMin(c.end), title:c.name, k:'class', label:'Class' }));
+  S.events.filter(ev => (S.registered[ev.id] || S.saved[ev.id]) && parseD(ev.day)===d).forEach(ev => {
+    const reg = !!S.registered[ev.id];
+    items.push({ s:hmToMin(ev.start), e:hmToMin(ev.end), title:ev.title, k:reg?'reg':'sav', label:reg?'Registered':'Saved', id:ev.id });
+  });
+  return items;
+}
+function layoutItems(items){   // overlapping items sit side by side
+  items.sort((a,b) => a.s-b.s || b.e-a.e);
+  const clusters=[]; let cur=[], end=-1;
+  items.forEach(it => { if(cur.length && it.s>=end){ clusters.push(cur); cur=[]; end=-1; } cur.push(it); end=Math.max(end,it.e); });
+  if(cur.length) clusters.push(cur);
+  clusters.forEach(cl => { const cols=[]; cl.forEach(it => { let c = cols.findIndex(x => x<=it.s); if(c<0){ c=cols.length; cols.push(0); } cols[c]=it.e; it.col=c; }); cl.forEach(it => it.n=cols.length); });
+  return items;
+}
 function calendar(){
-  const ws = weekStart(), PX = 44;
-  let h = '<div class="weeknav"><button class="btn small" data-action="calPrev" aria-label="Previous week">‹</button><b>'+md(ws)+' – '+md(ws+6*DAY)+'</b><button class="btn small" data-action="calNext" aria-label="Next week">›</button></div>';
-  h += '<div style="text-align:center;margin-top:-4px"><button class="btn small" data-action="calToday">This week</button></div>';
-  if(!S.timetableImported) h += '<div class="infobar" style="margin-top:10px"><span>Import your timetable to see your classes</span><button class="btn small" data-action="import">Import</button></div>';
-  h += '<div class="legend"><span><i class="k-class"></i>Class</span><span><i class="k-reg"></i>Registered</span><span><i class="k-sav"></i>Saved</span></div>';
-  for(let i=0;i<7;i++){
-    const d = ws + i*DAY, wdn = WD[i], items = [];
-    S.classes.filter(c => c.day===wdn).forEach(c => items.push({ s:hmToMin(c.start), e:hmToMin(c.end), title:c.name, k:'class', label:'Class' }));
-    S.events.filter(ev => (S.registered[ev.id] || S.saved[ev.id]) && parseD(ev.day)===d).forEach(ev => {
-      const reg = !!S.registered[ev.id];
-      items.push({ s:hmToMin(ev.start), e:hmToMin(ev.end), title:ev.title, k:reg?'reg':'sav', label:reg?'Registered':'Saved', id:ev.id });
-    });
-    h += '<div class="day'+(d===dayStart(S.clock)?' today':'')+'"><h3>'+wdn+' '+md(d)+'</h3>';
-    if(!items.length){ h += '<div class="muted" style="font-size:13px">Nothing scheduled</div></div>'; continue; }
-    // lay overlapping items out side by side
-    items.sort((a,b) => a.s-b.s || b.e-a.e);
-    let cluster=[], end=-1; const clusters=[];
-    items.forEach(it => { if(cluster.length && it.s>=end){ clusters.push(cluster); cluster=[]; end=-1; } cluster.push(it); end=Math.max(end,it.e); });
-    clusters.push(cluster);
-    clusters.forEach(cl => { const cols=[]; cl.forEach(it => { let c = cols.findIndex(x => x<=it.s); if(c<0){ c=cols.length; cols.push(0); } cols[c]=it.e; it.col=c; }); cl.forEach(it => it.n=cols.length); });
-    const lo = Math.floor(Math.min(...items.map(x=>x.s))/60)*60, hi = Math.ceil(Math.max(...items.map(x=>x.e))/60)*60;
-    const height = (hi-lo)/60*PX;
-    h += '<div class="grid" style="height:'+height+'px">';
-    for(let m=lo;m<=hi;m+=60) h += '<div class="hr" style="top:'+((m-lo)/60*PX)+'px"><span>'+minToHM(m)+'</span></div>';
-    items.forEach(it => {
-      const top = (it.s-lo)/60*PX, hgt = Math.max((it.e-it.s)/60*PX-2, 34);
-      const left = 'calc(40px + (100% - 40px) * '+it.col+' / '+it.n+')', width = 'calc((100% - 40px) / '+it.n+' - 3px)';
-      const tag = it.id ? 'button data-action="calOpen" data-id="'+esc(it.id)+'"' : 'div';
-      h += '<'+tag+' class="item k-'+it.k+'" style="top:'+top+'px;height:'+hgt+'px;left:'+left+';width:'+width+'"><span class="k">'+it.label+'</span><b>'+esc(it.title)+'</b>'+minToHM(it.s)+'–'+minToHM(it.e)+'</'+(it.id?'button':'div')+'>';
-    });
-    h += '</div></div>';
-  }
+  const ws = weekStart();
+  if(ui.calDay==null) ui.calDay = U(S.clock).getUTCDay();
+  const days = [...Array(7)].map((_,i) => ws + i*DAY);
+  const lbl = d => pad(U(d).getUTCMonth()+1)+'/'+pad(U(d).getUTCDate());
+  const colors = { class:'var(--class-bd)', reg:'var(--reg-bd)', sav:'var(--sav-bd)' };
+  const kcls = { class:'class', reg:'reg', sav:'sav' };
+  const dayT = days[ui.calDay], items = layoutItems(itemsForDay(dayT));
+  const H0 = 8, H1 = 22, PX = 46;
+  let h = '<h1 style="margin-bottom:10px">Calendar</h1>';
+  if(!S.timetableImported) h += '<div class="infobar"><span>Import your timetable to see your classes</span><button class="btn small" data-action="import">Import</button></div>';
+  h += '<div class="wk"><button data-action="calPrev" aria-label="Previous week">‹</button><span class="lbl">'+lbl(days[0])+'–'+lbl(days[6])+'</span><button data-action="calNext" aria-label="Next week">›</button></div>';
+  h += '<div class="days">'+days.map((t,i) => {
+    const its = itemsForDay(t);
+    return '<button class="dbtn'+(i===ui.calDay?' cur':'')+'" data-action="calDay" data-id="'+i+'">'+WD[i]+'<b>'+U(t).getUTCDate()+'</b><div class="dots">'+
+      its.slice(0,4).map(x => '<span class="dot" style="background:'+colors[x.k]+'"></span>').join('')+'</div></button>';
+  }).join('')+'</div>';
+  h += '<div class="legend"><span><span class="sw" style="background:var(--class-bg);border:2px solid var(--class-bd)"></span>Class</span>'+
+       '<span><span class="sw" style="background:var(--reg-bg);border:2px solid var(--reg-bd)"></span>Registered</span>'+
+       '<span><span class="sw" style="background:var(--sav-bg);border:2px dashed var(--sav-bd)"></span>Saved</span></div>';
+  h += '<div class="small muted" style="margin-bottom:6px;font-size:12.5px">'+WD[ui.calDay]+' '+md(dayT)+(items.length?'':' · nothing scheduled')+'</div>';
+  h += '<div class="tl" style="height:'+((H1-H0)*PX+16)+'px">';
+  for(let i=0;i<=H1-H0;i++) h += '<div class="hr" style="top:'+(i*PX+8)+'px"><span>'+pad(H0+i)+':00</span></div>';
+  items.forEach(it => {
+    const top = 8 + Math.max(0, (it.s-H0*60)/60*PX), hgt = Math.max(22, (Math.min(it.e,H1*60)-Math.max(it.s,H0*60))/60*PX-2);
+    const style = 'top:'+top+'px;height:'+hgt+'px;left:calc(48px + (100% - 54px) * '+it.col+' / '+it.n+');width:calc((100% - 54px) / '+it.n+' - 4px)';
+    const inner = '<b>'+it.label+'</b>'+esc(it.title)+'<br>'+minToHM(it.s)+'–'+minToHM(it.e);
+    h += it.id ? '<button class="blk '+kcls[it.k]+'" data-action="calOpen" data-id="'+esc(it.id)+'" style="'+style+'">'+inner+'</button>'
+               : '<div class="blk '+kcls[it.k]+'" style="'+style+'">'+inner+'</div>';
+  });
+  h += '</div>';
   return h;
 }
 
@@ -653,7 +671,7 @@ function togglePlay(){
 /* ================= events ================= */
 function openEvent(id, from){ ui.tab = 'events'; ui.eventId = id; ui.from = from||'events'; render(); $('main').scrollTop = 0; }
 const actions = {
-  tab(id){ ui.tab = id; ui.eventId = null; if(id==='calendar') ui.week = null; render(); if(id==='organizer') renderMain(); $('main').scrollTop = 0; },
+  tab(id){ ui.tab = id; ui.eventId = null; if(id==='calendar'){ ui.week = null; ui.calDay = null; } render(); if(id==='organizer') renderMain(); $('main').scrollTop = 0; },
   open(id){ openEvent(id, 'events'); },
   calOpen(id){ openEvent(id, 'calendar'); },
   back(){ if(ui.from==='calendar'){ ui.tab='calendar'; } ui.eventId = null; render(); },
@@ -695,7 +713,7 @@ const actions = {
   bannerDismiss(key){ S.banners = S.banners.filter(x => x.key!==key); save(); renderBanners(); },
   calPrev(){ ui.week = weekStart() - 7*DAY; renderMain(); },
   calNext(){ ui.week = weekStart() + 7*DAY; renderMain(); },
-  calToday(){ ui.week = null; renderMain(); },
+  calDay(id){ ui.calDay = +id; renderMain(); },
   publish(){ publish(); },
   tSet(){ const t = parseDT($('tInput').value); if(t!=null) setClock(t); },
   tPreset(_, el){ setClock(+el.dataset.ms); },
@@ -704,7 +722,7 @@ const actions = {
   tReset(){
     if(playTimer) togglePlay();
     try{ localStorage.removeItem(STORE); }catch(e){}
-    S = freshState(); Object.assign(ui, { tab:'events', eventId:null, from:'events', filter:'all', week:null, sheet:false, impMsg:'' });
+    S = freshState(); Object.assign(ui, { tab:'events', eventId:null, from:'events', filter:'all', week:null, calDay:null, sheet:false, impMsg:'' });
     renderSheet(); save(); render(); toast('Demo reset');
   }
 };
