@@ -1,0 +1,258 @@
+# Build brief: Campus Event Registration Reminder, release one
+
+## 0. How to work
+
+You are building release one of the product described in this brief. Everything you need is below: what users said, what the team decided and the promise (section 1), the story map (section 2), the release-one tasks with their checks (section 3), what is out of scope and how much the product may do on its own (section 4), and the screen, what is fake, and the sample data (section 5). Build it as one file, index.html, with no login, no server and no external libraries, that opens in a browser and uses only the sample data in section 5. Before writing any code, do two things, then stop and wait for my answers. First, list your plan: one line per task in section 3, saying what you will build for it. Second, list at most 5 questions about anything the brief leaves open, and for each one write the default you will use if I do not answer. After I answer, build only the tasks in section 3. Treat every SHOULD NOT line as a check that must pass. Do not build anything that appears only in section 2 or is marked as not decided yet, and do not let the product do more on its own than the autonomy level in section 4 allows. When you finish, list each check and say how I can try it on the page, and write ASSUMED next to anything you decided without asking. Do not add features that are not in section 3, such as accounts, ratings or numbers the data does not have, and do not invent data.
+
+## 1. Feedback synthesis
+
+Sources: 3 interview and usability sessions with students (Testers A–C) this week, 17 notes.
+
+| # | Source | What the person said (word for word) or did (observed) | Type |
+|---|---|---|---|
+| 1 | Interview (Tester A) | "Are these all the events, or only ones recommended to me? … I'd probably want categories, like talks and workshops." | Event categories |
+| 2 | Interview (Tester A) | "Wait, does this button register me directly, or just save the event? I'm not quite sure…" | Unclear what each button does |
+| 3 | Interview (Tester A) | Tapped "Add reminder", then asked: "When will it notify me? When registration opens, or on the day of the event?" | Unclear when reminders arrive |
+| 4 | Interview (Tester A) | "After adding it, I want to see that it's been added, and know what exactly this reminder is for." | Unclear when reminders arrive |
+| 5 | Interview (Tester A) | "I'd like it to separate the events, like which haven't opened yet and which are already open for registration." | Event categories |
+| 6 | Interview (Tester A) | "If I decide not to go later, can I remove it?" | Event list management |
+| 7 | Interview (Tester A) | "I'd want to know why it's recommending these events." | Unclear why events are recommended |
+| 8 | Interview (Tester A) | "Registering and adding a reminder need to be clearly separate, or I'll worry I tapped it and didn't actually register." | Unclear what each button does |
+| 9 | Interview (Tester A) | "I probably won't open it every day, so the reminder feature really matters." | Positive feedback |
+| 10 | Interview (Tester B) | "What actually happens after I tap 'Add reminder': a notice before registration opens, a reminder before it closes, or a notification on the day?" | Unclear when reminders arrive |
+| 11 | Interview (Tester B) | "After seeing a clash, you usually think, 'So what do I do now?'" | No next step after a clash |
+| 12 | Interview (Tester C) | "It only says 'Closing soon', so I can't tell if it closes today or not for a while." | Deadline unclear |
+| 13 | Interview (Tester C) | Tapped "Save", then: "I'd want to know: did it really save? Will it notify me when registration opens?" | Unclear when reminders arrive |
+| 14 | Interview (Tester C) | "If it only tells me 'Time conflict', I won't know what to do next." | No next step after a clash |
+| 15 | Interview (Tester C) | "If it said 'Because you viewed the AI and Content Industry talk', I'd trust the recommendation more." | Unclear why events are recommended |
+| 16 | Interview (Tester C) | "Will it remind me before registration opens? How many times? App notification, email, or text? I can't see any of this." | Unclear when reminders arrive |
+| 17 | Interview (Tester C) | "I think the product's strongest part is the calendar and the time-conflict alert." | Positive feedback |
+
+Count: Unclear when reminders arrive 5 · Unclear what each button does 2 · Event categories 2 · Unclear why events are recommended 2 · No next step after a clash 2 · Positive feedback 2 · Event list management 1 · Deadline unclear 1
+
+Decision (a person): fix "Unclear when reminders arrive" first. It breaks the promise "the APP will notify Jia-Yi when registration is opened or is about to close"
+
+Not deciding yet: "Event list management". It may need an individual event-management page, because currently the registration status is combined with the calendar page. But the evidence is not enough: only 1 note (#6) asks for this, and it comes from Tester A, while the other testers could already keep up with registration, save and reminder status by the existing features. Notes #2 and #8 are about telling the register, save and remind buttons apart, so they are now typed "Unclear what each button does" and handled by S17 in release one.
+
+Persona: Jia-Yi, a university student with a packed class schedule, who doesn't check for campus events daily and often misses out on activities that interest her.
+
+Situation: 11/30, Jia-Yi saw a friend's Instagram story that the friend has signed up for the 12/5 "Resume Writing and Review" workshop. Jia-Yi also wanted to join the event however the registration was closed three days ago. The workshop had 20 spots, but so few people heard about it that only 10 students attended the workshop. The next workshop, "Portfolio Building and Review", will be held on 12/9 and the registration is open from 12/2 10:00 to 12/7 23:59.
+
+Promise: Jia-Yi turns on a registration reminder for "Portfolio Building and Review" workshop. At 10:00 on 12/2, the moment registration opens, she gets a notification; tapping it opens the app straight to the event page, where she can register while spots are still left. If she hasn't registered by 12:00 on 12/7, twelve hours before registration closes at 23:59, she gets one more notification.
+
+## 2. From journey to story map
+
+| Journey stage | Activity on the map | Stories | In release one |
+|---|---|---|---|
+| Hears about the events shared by friends and classmates | A1 Discover events | S01 All events in one list · S02 Filter by type · S03 Filter by free time | S01 |
+| Wants to know if it clashes with class and when registration opens and closes | A2 Decide whether to go or not | S04 Import my class timetable · S05 Time, place, seats and registration window · S06 Exact deadline and countdown · S07 Show clashes with my timetable · S08 Next step after a clash · S09 Meeting point with map | S04, S05, S06 |
+| Registration isn't open yet and worries about missing the registration period | A3 Set a registration reminder | S10 Add a reminder and see that it's set, and when and how it will notify | S10 |
+| Might be in class and is too busy to sign up right away | A4 Get notified and register | S11 Notify when registration opens, tap to event page · S12 Notify 12 hours before closing if not registered · S13 Choose notification channel and frequency | S11, S12 |
+| Missed the deadline and is looking for something similar | A5 Find another event | S14 Similar events with a reason · S15 AI recommendations | none |
+| Still hesitating about whether to sign up | A6 Add to the favorite list | S16 Save an event to favorites · S17 Keep register, save and remind buttons separate | S16, S17 |
+| Tracks many events and wants to remove some | A7 Organize all the followed events | S18 Group events by status · S19 Remove an event · S20 Separate event-management page | none |
+| Confirms the final list of events | A8 Check the personal calendar | S21 Show registered and saved events on the calendar | S21 |
+| Event information is promoted only through limited channels | A9 Publish the event and registration window | S22 Organizer posts the event with opening and closing times | S22 |
+
+Release one lets Jia-Yi go from discovering events to checking her final schedule on the personal calendar, lets the event organizer publish the event and registration window, and leaves out finding similar events, organizing followed events (including a separate event-management page) and the AI recommendations for now.
+
+## 3. Release-one tasks
+
+Bar: In 20 test runs with the clock moving from 12/2 09:55 to 10:05, Jia-Yi's opening notification for E01 arrives between 10:00:00 and 10:01:00 in 20 of 20 runs, and before 10:00:00 in 0 runs. This bar checks only when the in-app banner appears; whether the notification reaches her phone while it is on silent can only be checked once real push notifications exist.
+
+Sample data used in the checks (rows from Section 5). Tests run on a simulated clock.
+
+| ID | Event | Date and time | Place | Registration window | Spots |
+|---|---|---|---|---|---|
+| E01 | Portfolio Building and Review | 12/9 (Wed) 12:30–16:00 | Career Center Room 201 | 12/2 10:00 – 12/7 23:59 | 20 |
+| E02 | Resume Writing and Review | 12/5 (Sat) 18:30–20:00 | Career Center Room 201 | Closed 11/27 23:59 | 20 (10 registered) |
+| E03 | AI and the Content Industry talk | 12/4 (Fri) 12:30–14:00 | Daiyong Building 314 | 11/20 09:00 – 12/2 23:59 | 30 |
+| E04 | Company visit: CC Tech | 12/9 (Wed) 13:30–17:00 | CC Tech Building lobby | 11/25 09:00 – 12/4 23:59 | 30 |
+| E11 | Design Thinking Workshop | 12/3 (Thu) 18:30–21:00 | Place to be announced | 11/25 10:00 – 11/30 23:59 | 25 (20 registered) |
+
+Sample timetable: 5 classes (C01–C05), including Research Methods, Wed 09:00–12:00.
+
+### S01 As Jia-Yi, I want all campus events in one list, so that I don't have to piece them together from friends' stories.
+
+Done when (each one pass or fail):
+- [ ] Given the sample data, when Jia-Yi opens the event list, then E01–E04 all appear, each with its title, date, place and one status label: "Not open yet", "Open", "Closing soon · [closing date and time]" or "Closed".
+- [ ] Given the clock is 11/30 20:00, when she views the list, then E01 shows "Not open yet", E02 shows "Closed", E03 shows "Closing soon · 12/2 23:59" and E04 shows "Open".
+- [ ] Given the clock is 11/30 20:00, when she taps the "Closing soon" chip, then only E03 and E11 appear, and the chip shows "Closing soon 2".
+
+Edge cases: no upcoming events → the page says "No upcoming events yet" instead of staying blank. An event with no registration window → its label reads "Registration time not announced". "Closing soon" means registration is open and closes within 3 calendar days (today counts as day 0); the label always shows the closing date and time.
+
+Ask a person only if: an event in the data has no date.
+
+### S04 As Jia-Yi, I want to import my class timetable, so that my classes and events can show on one calendar.
+
+Done when (each one pass or fail):
+- [ ] Given the sample timetable file with 5 classes (C01–C05), when Jia-Yi taps "Import timetable" on the event list and imports it, then the message "5 classes imported" appears and all 5 classes show on the calendar on the right day and time.
+- [ ] Given she imports the same file twice, when she opens the calendar, then each class appears once, not twice.
+
+Edge cases: a file the app can't read → "This file can't be read" and nothing is imported. A class with no time → it is skipped and the message says "1 class skipped".
+
+Ask a person only if: the school's timetable file format is unknown (ASSUMED: a .csv with day, start, end and course name).
+
+### S05 As Jia-Yi, I want to see an event's time, place, seats, registration window, summary and schedule, so that I can decide whether to go.
+
+Done when (each one pass or fail):
+- [ ] Given E01, when Jia-Yi opens its page, then she sees "12/9 (Wed) 12:30–16:00", "Career Center Room 201", "20 spots" and "Registration: 12/2 10:00 – 12/7 23:59".
+- [ ] Given E02 with 10 of 20 spots taken, when she opens its page, then it shows "10 of 20 spots left".
+- [ ] Given E03, when she opens its page, then she sees its summary and a schedule of 4 rows, the first reading "12:30–12:40 Check-in and opening".
+
+Edge cases: no spot limit → "No limit". Place missing → "Place to be announced". No summary or schedule in the data → that block is hidden, not left empty.
+
+Ask a person only if: an event's registration closes before it opens.
+
+### S06 As Jia-Yi, I want the exact deadline and a countdown, so that I know whether I have to register today.
+
+Done when (each one pass or fail):
+- [ ] Given the clock is 12/4 10:00, when Jia-Yi opens E01, then it shows "Closes in 3 days (12/7 23:59)".
+- [ ] Given the clock is 12/7 09:00, when she opens E01, then it shows "Closes today at 23:59".
+- [ ] SHOULD NOT: Given any event label or event page, then the words "Closing soon" never appear without a date and time next to them. The filter chip "Closing soon 2" in S01 counts events and is not a label.
+
+Edge cases: after the deadline → "Closed 12/7 23:59" and no countdown. Less than 1 hour left → the countdown shows minutes. "Closes in N days" counts calendar days, the same way as "Closing soon" in S01.
+
+Ask a person only if: a deadline in the data has a date but no time.
+
+### S10 As Jia-Yi, I want to add a reminder and see that it's set, and when and how I'll be notified, so that I can trust it instead of checking back myself.
+
+Done when (each one pass or fail):
+- [ ] Given the clock is 11/30 20:00, when Jia-Yi taps "Remind me" on E01, then the button changes to "Reminder set" and a line reads "We'll notify you in the app at 12/2 10:00 when registration opens, and at 12/7 12:00 if you haven't registered."
+- [ ] Given the reminder is set, when she closes and reopens the app, then E01 still shows "Reminder set".
+- [ ] Given the reminder is set, when she taps "Reminder set", then the reminder is turned off, the line disappears, and no notification about E01 is sent afterwards.
+- [ ] SHOULD NOT: Given she taps "Remind me", then she is never registered for the event.
+
+Edge cases: registration already open → the button still reads "Remind me" and sets only the reminder 12 hours before closing, with the line "We'll notify you in the app at 12/7 12:00 if you haven't registered." Registration closed → the button is disabled and reads "Registration closed", and "Register" reads "Closed 12/7 23:59", so the two buttons never share a label. Notifications are off on her phone → a message says "Turn on notifications, or you won't get this reminder."
+
+Ask a person only if: she sets a reminder on an event whose opening time is not announced.
+
+### S11 As Jia-Yi, I want a notification the moment registration opens that takes me to the event page, so that I can sign up even between classes.
+
+Done when (each one pass or fail):
+- [ ] Given a reminder on E01, when the clock reaches 12/2 10:00, then exactly one notification appears: "Portfolio Building and Review: registration is open now."
+- [ ] Given that notification, when she taps it, then the app opens on E01's page with the "Register" button visible.
+- [ ] SHOULD NOT: Given she has not set a reminder on E03, then no notification about E03 is ever sent.
+
+Edge cases: her phone is offline at 10:00 → the notification arrives when it reconnects, if registration is still open. E01 is full when she taps → the page shows "Full" instead of the "Register" button. She is in class on silent at 10:00 and opens the app later between classes → any triggered reminder banner stays visible at the top of the app until she taps or dismisses it, as long as registration is still open. The organizer changes the opening or closing time before a notification is sent → the reminders move to the new times, the reminder line updates, and no extra notification is sent.
+
+Ask a person only if: the organizer changes the opening time after the opening notification has already been sent.
+
+### S12 As Jia-Yi, I want one more notification 12 hours before registration closes if I haven't registered, so that I don't miss it by being busy.
+
+Done when (each one pass or fail):
+- [ ] Given a reminder on E01 and no registration, when the clock reaches 12/7 12:00, then one notification appears: "Portfolio Building and Review closes tonight at 23:59", and tapping it opens E01's page.
+- [ ] SHOULD NOT: Given she registered for E01 on 12/3, then no closing notification is sent at 12/7 12:00.
+
+Edge cases: a closing time of 23:59 means registration stays open until the end of that minute (24:00), so 12 hours before closing is 12:00. She registers at 11:59 on 12/7 → no notification at 12:00. The registration window is shorter than 12 hours → only the opening notification is sent. E01 is full before 12/7 12:00 → no closing notification.
+
+Ask a person only if: the app cannot tell whether she has registered, because registration happens on an outside form.
+
+### S16 As Jia-Yi, I want to save an event to my favorites, so that I can come back to it while I'm still deciding.
+
+Done when (each one pass or fail):
+- [ ] Given E04, when Jia-Yi taps "Save", then the button shows "Saved" and E04 appears in her favorites list ("My saved events", a collapsible section at the top of the Events tab).
+- [ ] Given E04 is saved, when she taps "Saved" again, then E04 disappears from her favorites list.
+- [ ] SHOULD NOT: Given she saves an event, then no reminder and no registration are created for it.
+
+Edge cases: a saved event's registration closes → it stays in favorites with the label "Closed".
+
+Ask a person only if: she tries to save an event that has already ended, and it is unclear whether to allow it.
+
+### S17 As Jia-Yi, I want the register, save and remind buttons kept separate, so that I always know which one I tapped.
+
+Done when (each one pass or fail):
+- [ ] Given any event page, when Jia-Yi opens it, then three separate buttons appear, labelled "Register", "Remind me" and "Save".
+- [ ] Given she taps one of them, then only that button changes (except that after "Register", "Remind me" is hidden, as in the edge cases below), and a short message names the action: "Registered", "Reminder set" or "Saved".
+- [ ] SHOULD NOT: Given any event page, then no two of the three buttons share the same label or icon.
+
+Edge cases: registration not open yet → "Register" is greyed out and reads "Opens 12/2 10:00". Already registered → "Register" reads "Registered" and "Remind me" is hidden. Registration closed → "Register" is disabled and reads "Closed 12/7 23:59".
+
+Ask a person only if: an event needs no registration at all (walk-in), so it is unclear whether to show "Register".
+
+### S21 As Jia-Yi, I want my classes and my registered and saved events on one calendar, so that I can see what my final schedule looks like.
+
+Done when (each one pass or fail):
+- [ ] Given the sample timetable is imported, E01 is registered and E04 is saved, when she opens the calendar for 12/06–12/12, then Wed 12/9 shows E01 12:30–16:00 labelled "Registered", E04 13:30–17:00 labelled "Saved", and Research Methods 09:00–12:00 labelled "Class".
+- [ ] Given E01 and E04 overlap on 12/9, when she views that day, then both events are visible and neither covers the other.
+- [ ] SHOULD NOT: Given an event she has neither saved nor registered for, then it never appears on her calendar.
+
+Edge cases: no timetable imported → events still show, with a banner "Import your timetable to see your classes". She removes a saved event → it disappears from the calendar at once. Classes, registered events and saved events each have their own colour and a text label, so they never rely on colour alone.
+
+Ask a person only if: the organizer cancels an event she has registered for.
+
+### S22 As the student club's event organizer, I want to post the event with its opening and closing times, so that students who set reminders are notified on time.
+
+Done when (each one pass or fail):
+- [ ] Given the organizer edits E01 (an event entered with the same title and date as an existing one updates it instead of creating a copy) with opening 12/2 10:00 and closing 12/7 23:59, when they publish it, then E01 appears in the student list as "Not open yet · Opens 12/2 10:00".
+- [ ] Given the closing time is earlier than the opening time, when they press "Publish", then the message "Closing time must be after opening time" appears and the event is not published.
+- [ ] SHOULD NOT: Given the organizer's view, then no student's name or contact details appear anywhere.
+
+Edge cases: the organizer leaves spots empty → students see "No limit". The organizer edits the opening time → the event page shows the new time at once.
+
+Ask a person only if: an organizer wants to post an event for a club other than their own.
+
+## 4. Out of scope and autonomy
+
+Do not build:
+- Filters by type and by free time are excluded (S02, S03), and so is a date-range filter on the event list; only the status chips in S01 are built.
+- Clash warnings such as a "Time conflict" box (S07), next steps after a clash (S08) and the meeting-point map (S09) are excluded. Overlapping items are only shown side by side (S21). Note #17 praises the time-conflict alert, but the decision in section 1 is to fix the reminders first, so clash warnings are left for a later release.
+- Choosing the notification channel or frequency (S13) is excluded; notifications are in-app only.
+- Similar-event suggestions (S14), including a "See similar events" button on the event page, and AI recommendations (S15) are excluded.
+- Grouping by status (S18), removing followed events (S19) and a separate event-management page (S20) are excluded.
+- Accounts and sign-in are excluded, and so are waitlists, payment and check-in.
+- Notifications other than the registration-open notification (S11) and the 12-hours-before-closing reminder (S12) are excluded, and so are ratings, reviews and sharing.
+- Numbers the data does not have, such as "people interested" or "likely to fill up", are excluded, apart from the spots left shown on the event page (S05).
+
+Autonomy:
+Release one uses no AI. Its only action for Jia-Yi is sending two notifications: the registration-open notification at 12/2 10:00 (S11) and the reminder 12 hours before closing at 12/7 12:00 (S12), at the level “Acts, Jia-Yi can undo”: she can turn the reminder off from the event page at any time (S10). It may never register her, set a reminder she did not tap, or send the 12/7 reminder after she has registered. AI recommendations (S15) are the feature most likely to tempt the team. If built later, it starts at “Suggests, Jia-Yi confirms” and may never register her, save an event or set a reminder on its own.
+
+## 5. Spec with prototype
+
+Try first: events tab → tap "Import timetable" and load the sample timetable → open E01, which reads "Not open yet · Opens 12/2 10:00" → tap "Remind me" → see "Reminder set" → set the test clock to 12/2 10:00 → tap the notification "Portfolio Building and Review: registration is open now" → tap "Register" → Calendar tab shows E01 on 12/9 labelled "Registered".
+
+Real in the prototype: status labels and countdowns, worked out from the test clock; the separate "Register", "Remind me" and "Save" buttons and the states they change; the two notifications at 12/2 10:00 and 12/7 12:00, and skipping the second one once Jia-Yi has registered; importing the timetable rows; the calendar showing classes, registered events and saved events; the organizer form refusing a closing time earlier than the opening time ; a test panel that simulates the phone being offline or having notifications turned off, for the edge cases in S10, S11 and S12.
+
+Fake in the prototype: the events, classes, summaries and schedules are typed in; the clock is a test control, not real time; notifications are banners inside the page, not phone push messages, meaning Jia-Yi may miss the registration-opening notification at 10:00 on 12/2 while in class with her phone on silent; "Register" only marks the event as registered, with no real sign-up form; there is one student, Jia-Yi, and no accounts; the Organizer tab has no sign-in; reminders, favorites, registrations and the imported timetable are kept in the browser, so closing and reopening the page keeps them (S10), and a "Reset demo" test control clears them.
+
+Screen: the event page (E01), phone-sized, from top to bottom:
+1. Title "Portfolio Building and Review" with a status badge on the right ("Not open yet"), and below it "Registration: 12/2 10:00 – 12/7 23:59".
+2. Card "Event time": "12/9 (Wed) 12:30–16:00 · 20 spots · 20 of 20 spots left", then "Place": "Career Center Room 201".
+3. Card "Summary", then card "Schedule" (time and activity per row); each card is hidden when the data has none.
+4. Full-width "Register" button (greyed, "Opens 12/2 10:00"), then two buttons side by side: "Remind me" and "Save".
+5. After "Remind me": "We'll notify you in the app at 12/2 10:00 when registration opens, and at 12/7 12:00 if you haven't registered."
+6. Bottom tabs: Events, Calendar, Organizer.
+
+Open question: does registration happen in the app or on the organizer's outside form? If it is an outside form, the app cannot tell whether Jia-Yi has registered, so it cannot decide whether to skip the 12/7 reminder (S12). Release one keeps "Register" inside the app; do not add a link to an outside form.
+
+Data (CSV): 18 rows. E01–E13 are events; C01–C05 are Jia-Yi's classes for the timetable import. Jia-Yi starts with no reminders, favorites or registrations; the checks in Section 3 create them. In agenda, rows are separated by semicolons. No real names, phone numbers or student IDs.
+
+id,type,title,day,start,end,place,reg_opens,reg_closes,spots,registered,summary,agenda
+E01,event,Portfolio Building and Review,2026-12-09,12:30,16:00,Career Center Room 201,2026-12-02 10:00,2026-12-07 23:59,20,0,,
+E02,event,Resume Writing and Review,2026-12-05,18:30,20:00,Career Center Room 201,2026-11-20 10:00,2026-11-27 23:59,20,10,,
+E03,event,AI and the Content Industry talk,2026-12-04,12:30,14:00,Daiyong Building 314,2026-11-20 09:00,2026-12-02 23:59,30,18,Speakers from the industry share how AI is changing creation and production in the content industry and the careers and skills that come with it; includes a Q&A.,12:30–12:40 Check-in and opening; 12:40–13:20 Talk: how AI changes content creation; 13:20–13:50 Q&A; 13:50–14:00 Closing and group photo
+E04,event,Company visit: CC Tech,2026-12-09,13:30,17:00,CC Tech Building lobby (meet 10 minutes before the start),2026-11-25 09:00,2026-12-04 23:59,30,12,Visit a tech company office where staff introduce their teams and project process; time to talk with employees face to face.,13:30–13:45 Meet and check in; 13:45–14:30 Company and team introduction; 14:30–15:30 Office tour; 15:30–16:30 Talk with employees; 16:30–17:00 Q&A and close
+E05,event,Interview Skills Workshop,2026-12-19,10:30,16:00,Career Center Room 105,,,25,0,,
+E06,event,Study Abroad Info Session,2026-12-10,18:30,20:00,Library Auditorium,2026-11-23 10:00,2026-12-08 23:59,30,30,,
+E07,event,Film Week,2026-12-11,14:00,16:00,Student Association Hall,2026-11-23 09:00,2026-12-10 23:59,100,40,,
+E08,event,Spreadsheets for Business Workshop,2026-12-08,13:30,16:30,Computer Lab 3,2026-11-24 10:00,2026-12-05 23:59,40,38,,
+E09,event,Volunteer Fair,2026-12-12,10:00,15:00,Student Center Plaza,2026-11-20 10:00,2026-12-11 23:59,,64,,
+E10,event,Mock Interview Day,2026-12-15,09:00,12:00,Career Center Room 201,2026-12-07 06:00,2026-12-07 15:00,15,0,,
+E11,event,Design Thinking Workshop,2026-12-03,18:30,21:00,,2026-11-25 10:00,2026-11-30 23:59,25,20,,
+E12,event,Floral Design Workshop,2026-12-18,10:00,16:00,Arts Center Studio Kitchen,2026-12-09 09:00,2026-12-15 23:59,15,0,Make your own floral piece with a certified instructor who shows how to choose and pair flowers; no experience needed.,10:00–10:30 Check-in and instructor introduction; 10:30–12:00 Choosing and pairing flowers; 13:00–15:00 Making your floral piece; 15:00–16:00 Sharing and group photo
+E13,event,Club Showcase,2026-12-12,10:00,16:00,Student Center,2026-11-20 09:00,2026-12-10 23:59,200,50,,
+C01,class,Communication Theory,Mon,09:00,12:00,Communication Building 201,,,,,,
+C02,class,Digital Content Strategy,Tue,13:00,16:00,Communication Building 305,,,,,,
+C03,class,Research Methods,Wed,09:00,12:00,Communication Building 210,,,,,,
+C04,class,Media Practice,Thu,14:00,17:00,Media Lab 1,,,,,,
+C05,class,Industry Analysis,Fri,10:00,12:00,Management Building 401,,,,,,
+
+## 6. Persona review
+
+Reviewer given: Jia-Yi, a university student with a packed class schedule, who uses only her phone, has about 10 minutes between classes, is in class with her phone on silent at 10:00 on 12/2, and will only join free campus events.
+
+Hole, quoted: "S10/S11: At 10:00 on 12/2, Jia-Yi is in class with her phone on silent, and notifications are banners inside the page rather than phone push messages—so when she next checks between classes, she has no persistent alert or queue of unseen banners."
+
+The line you changed: Before: S11 Edge cases: "her phone is offline at 10:00 → the notification arrives when it reconnects, if registration is still open. E01 is full when she taps → the page shows 'Full' instead of the 'Register' button." After: the same lines, plus "She is in class on silent at 10:00 and opens the app later between classes → any triggered reminder banner stays visible at the top of the app until she taps or dismisses it, as long as registration is still open."
+
+Left alone: "S04: Jia-Yi only uses her phone between classes, yet the timetable import assumes a `.csv` file without showing how she creates or exports it on a phone." True, and release one tests calendar display with the sample `.csv` file first rather than building a school-portal sync or manual class editor; we kept the `.csv` assumption explicit in S04 so nobody mistakes the prototype for live school integration.
