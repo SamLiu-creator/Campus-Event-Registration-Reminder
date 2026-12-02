@@ -1,232 +1,203 @@
-# Build brief: Campus Event Registration Reminder, release one
-
-## 0. How to work
-
-You are building release one of the product described in this brief. Everything you need is below: what users said, what the team decided and the promise (section 1), the story map (section 2), the release-one tasks with their checks (section 3), what is out of scope and how much the product may do on its own (section 4), and the screen, what is fake, and the sample data (section 5). Build it as one file, index.html, with no login, no server and no external libraries, that opens in a browser and uses only the sample data in section 5. Before writing any code, do two things, then stop and wait for my answers. First, list your plan: one line per task in section 3, saying what you will build for it. Second, list at most 5 questions about anything the brief leaves open, and for each one write the default you will use if I do not answer. After I answer, build only the tasks in section 3. Treat every SHOULD NOT line as a check that must pass. Do not build anything that appears only in section 2 or is marked as not decided yet, and do not let the product do more on its own than the autonomy level in section 4 allows. When you finish, list each check and say how I can try it on the page, and write ASSUMED next to anything you decided without asking. Do not add features that are not in section 3, such as accounts, ratings or numbers the data does not have, and do not invent data.
-
-## 1. Feedback synthesis
-
-Sources: 3 interview and usability sessions with students (Testers A–C) this week, 17 notes.
-
-| # | Source | What the person said (word for word) or did (observed) | Type |
-|---|---|---|---|
-| 1 | Interview (Tester A) | "Are these all the events, or only ones recommended to me? … I'd probably want categories, like talks and workshops." | Event categories |
-| 2 | Interview (Tester A) | "Wait, does this button register me directly, or just save the event? I'm not quite sure…" | Unclear what each button does |
-| 3 | Interview (Tester A) | Tapped "Add reminder", then asked: "When will it notify me? When registration opens, or on the day of the event?" | Unclear when reminders arrive |
-| 4 | Interview (Tester A) | "After adding it, I want to see that it's been added, and know what exactly this reminder is for." | Unclear when reminders arrive |
-| 5 | Interview (Tester A) | "I'd like it to separate the events, like which haven't opened yet and which are already open for registration." | Event categories |
-| 6 | Interview (Tester A) | "If I decide not to go later, can I remove it?" | Event list management |
-| 7 | Interview (Tester A) | "I'd want to know why it's recommending these events." | Unclear why events are recommended |
-| 8 | Interview (Tester A) | "Registering and adding a reminder need to be clearly separate, or I'll worry I tapped it and didn't actually register." | Unclear what each button does |
-| 9 | Interview (Tester A) | "I probably won't open it every day, so the reminder feature really matters." | Positive feedback |
-| 10 | Interview (Tester B) | "What actually happens after I tap 'Add reminder': a notice before registration opens, a reminder before it closes, or a notification on the day?" | Unclear when reminders arrive |
-| 11 | Interview (Tester B) | "After seeing a clash, you usually think, 'So what do I do now?'" | No next step after a clash |
-| 12 | Interview (Tester C) | "It only says 'Closing soon', so I can't tell if it closes today or not for a while." | Deadline unclear |
-| 13 | Interview (Tester C) | Tapped "Save", then: "I'd want to know: did it really save? Will it notify me when registration opens?" | Unclear when reminders arrive |
-| 14 | Interview (Tester C) | "If it only tells me 'Time conflict', I won't know what to do next." | No next step after a clash |
-| 15 | Interview (Tester C) | "If it said 'Because you viewed the AI and Content Industry talk', I'd trust the recommendation more." | Unclear why events are recommended |
-| 16 | Interview (Tester C) | "Will it remind me before registration opens? How many times? App notification, email, or text? I can't see any of this." | Unclear when reminders arrive |
-| 17 | Interview (Tester C) | "I think the product's strongest part is the calendar and the time-conflict alert." | Positive feedback |
-
-Count: Unclear when reminders arrive 5 · Unclear what each button does 2 · Event categories 2 · Unclear why events are recommended 2 · No next step after a clash 2 · Positive feedback 2 · Event list management 1 · Deadline unclear 1
-
-Decision (a person): fix "Unclear when reminders arrive" first. It breaks the promise "the APP will notify Jia-Yi when registration is opened or is about to close"
-
-Not deciding yet: "Event list management". It may need an individual event-management page, because currently the registration status is combined with the calendar page. But the evidence is not enough: only 1 note (#6) asks for this, and it comes from Tester A, while the other testers could already keep up with registration, save and reminder status by the existing features. Notes #2 and #8 are about telling the register, save and remind buttons apart, so they are now typed "Unclear what each button does" and handled by S17 in release one.
-
-Persona: Jia-Yi, a university student with a packed class schedule, who doesn't check for campus events daily and often misses out on activities that interest her.
-
-Situation: 11/30, Jia-Yi saw a friend's Instagram story that the friend has signed up for the 12/5 "Resume Writing and Review" workshop. Jia-Yi also wanted to join the event however the registration was closed three days ago. The workshop had 20 spots, but so few people heard about it that only 10 students attended the workshop. The next workshop, "Portfolio Building and Review", will be held on 12/9 and the registration is open from 12/2 10:00 to 12/7 23:59.
-
-Promise: Jia-Yi turns on a registration reminder for "Portfolio Building and Review" workshop. At 10:00 on 12/2, the moment registration opens, she gets a notification; tapping it opens the app straight to the event page, where she can register while spots are still left. If she hasn't registered by 12:00 on 12/7, twelve hours before registration closes at 23:59, she gets one more notification.
-
-## 2. From journey to story map
-
-| Journey stage | Activity on the map | Stories | In release one |
-|---|---|---|---|
-| Hears about the events shared by friends and classmates | A1 Discover events | S01 All events in one list · S02 Filter by type · S03 Filter by free time | S01 |
-| Wants to know if it clashes with class and when registration opens and closes | A2 Decide whether to go or not | S04 Import my class timetable · S05 Time, place, seats and registration window · S06 Exact deadline and countdown · S07 Show clashes with my timetable · S08 Next step after a clash · S09 Meeting point with map | S04, S05, S06 |
-| Registration isn't open yet and worries about missing the registration period | A3 Set a registration reminder | S10 Add a reminder and see that it's set, and when and how it will notify | S10 |
-| Might be in class and is too busy to sign up right away | A4 Get notified and register | S11 Notify when registration opens, tap to event page · S12 Notify 12 hours before closing if not registered · S13 Choose notification channel and frequency | S11, S12 |
-| Missed the deadline and is looking for something similar | A5 Find another event | S14 Similar events with a reason · S15 AI recommendations | none |
-| Still hesitating about whether to sign up | A6 Add to the favorite list | S16 Save an event to favorites · S17 Keep register, save and remind buttons separate | S16, S17 |
-| Tracks many events and wants to remove some | A7 Organize all the followed events | S18 Group events by status · S19 Remove an event · S20 Separate event-management page | none |
-| Confirms the final list of events | A8 Check the personal calendar | S21 Show registered and saved events on the calendar | S21 |
-| Event information is promoted only through limited channels | A9 Publish the event and registration window | S22 Organizer posts the event with opening and closing times | S22 |
-
-Release one lets Jia-Yi go from discovering events to checking her final schedule on the personal calendar, lets the event organizer publish the event and registration window, and leaves out finding similar events, organizing followed events (including a separate event-management page) and the AI recommendations for now.
-
-## 3. Release-one tasks
-
-Bar: In 20 test runs with the clock moving from 12/2 09:55 to 10:05, Jia-Yi's opening notification for E01 arrives between 10:00:00 and 10:01:00 in 20 of 20 runs, and before 10:00:00 in 0 runs. This bar checks only when the in-app banner appears; whether the notification reaches her phone while it is on silent can only be checked once real push notifications exist.
-
-Sample data used in the checks (rows from Section 5). Tests run on a simulated clock.
-
-| ID | Event | Date and time | Place | Registration window | Spots |
-|---|---|---|---|---|---|
-| E01 | Portfolio Building and Review | 12/9 (Wed) 12:30–16:00 | Career Center Room 201 | 12/2 10:00 – 12/7 23:59 | 20 |
-| E02 | Resume Writing and Review | 12/5 (Sat) 18:30–20:00 | Career Center Room 201 | Closed 11/27 23:59 | 20 (10 registered) |
-| E03 | AI and the Content Industry talk | 12/4 (Fri) 12:30–14:00 | Daiyong Building 314 | 11/20 09:00 – 12/2 23:59 | 30 |
-| E04 | Company visit: CC Tech | 12/9 (Wed) 13:30–17:00 | CC Tech Building lobby | 11/25 09:00 – 12/4 23:59 | 30 |
-| E11 | Design Thinking Workshop | 12/3 (Thu) 18:30–21:00 | Place to be announced | 11/25 10:00 – 11/30 23:59 | 25 (20 registered) |
-
-Sample timetable: 5 classes (C01–C05), including Research Methods, Wed 09:00–12:00.
-
-### S01 As Jia-Yi, I want all campus events in one list, so that I don't have to piece them together from friends' stories.
-
-Done when (each one pass or fail):
-- [ ] Given the sample data, when Jia-Yi opens the event list, then E01–E04 all appear, each with its title, date, place and one status label: "Not open yet", "Open", "Closing soon · [closing date and time]" or "Closed".
-- [ ] Given the clock is 11/30 20:00, when she views the list, then E01 shows "Not open yet", E02 shows "Closed", E03 shows "Closing soon · 12/2 23:59" and E04 shows "Open".
-- [ ] Given the clock is 11/30 20:00, when she taps the "Closing soon" chip, then only E03 and E11 appear, and the chip shows "Closing soon 2".
-
-Edge cases: no upcoming events → the page says "No upcoming events yet" instead of staying blank. An event with no registration window → its label reads "Registration time not announced". "Closing soon" means registration is open and closes within 3 calendar days (today counts as day 0); the label always shows the closing date and time.
-
-Ask a person only if: an event in the data has no date.
-
-### S04 As Jia-Yi, I want to import my class timetable, so that my classes and events can show on one calendar.
-
-Done when (each one pass or fail):
-- [ ] Given the sample timetable file with 5 classes (C01–C05), when Jia-Yi taps "Import timetable" on the event list and imports it, then the message "5 classes imported" appears and all 5 classes show on the calendar on the right day and time.
-- [ ] Given she imports the same file twice, when she opens the calendar, then each class appears once, not twice.
-
-Edge cases: a file the app can't read → "This file can't be read" and nothing is imported. A class with no time → it is skipped and the message says "1 class skipped".
-
-Ask a person only if: the school's timetable file format is unknown (ASSUMED: a .csv with day, start, end and course name).
-
-### S05 As Jia-Yi, I want to see an event's time, place, seats, registration window, summary and schedule, so that I can decide whether to go.
-
-Done when (each one pass or fail):
-- [ ] Given E01, when Jia-Yi opens its page, then she sees "12/9 (Wed) 12:30–16:00", "Career Center Room 201", "20 spots" and "Registration: 12/2 10:00 – 12/7 23:59".
-- [ ] Given E02 with 10 of 20 spots taken, when she opens its page, then it shows "10 of 20 spots left".
-- [ ] Given E03, when she opens its page, then she sees its summary and a schedule of 4 rows, the first reading "12:30–12:40 Check-in and opening".
-
-Edge cases: no spot limit → "No limit". Place missing → "Place to be announced". No summary or schedule in the data → that block is hidden, not left empty.
-
-Ask a person only if: an event's registration closes before it opens.
-
-### S06 As Jia-Yi, I want the exact deadline and a countdown, so that I know whether I have to register today.
-
-Done when (each one pass or fail):
-- [ ] Given the clock is 12/4 10:00, when Jia-Yi opens E01, then it shows "Closes in 3 days (12/7 23:59)".
-- [ ] Given the clock is 12/7 09:00, when she opens E01, then it shows "Closes today at 23:59".
-- [ ] SHOULD NOT: Given any event label or event page, then the words "Closing soon" never appear without a date and time next to them. The filter chip "Closing soon 2" in S01 counts events and is not a label.
-
-Edge cases: after the deadline → "Closed 12/7 23:59" and no countdown. Less than 1 hour left → the countdown shows minutes. "Closes in N days" counts calendar days, the same way as "Closing soon" in S01.
-
-Ask a person only if: a deadline in the data has a date but no time.
-
-### S10 As Jia-Yi, I want to add a reminder and see that it's set, and when and how I'll be notified, so that I can trust it instead of checking back myself.
-
-Done when (each one pass or fail):
-- [ ] Given the clock is 11/30 20:00, when Jia-Yi taps "Remind me" on E01, then the button changes to "Reminder set" and a line reads "We'll notify you in the app at 12/2 10:00 when registration opens, and at 12/7 12:00 if you haven't registered."
-- [ ] Given the reminder is set, when she closes and reopens the app, then E01 still shows "Reminder set".
-- [ ] Given the reminder is set, when she taps "Reminder set", then the reminder is turned off, the line disappears, and no notification about E01 is sent afterwards.
-- [ ] SHOULD NOT: Given she taps "Remind me", then she is never registered for the event.
-
-Edge cases: registration already open → the button still reads "Remind me" and sets only the reminder 12 hours before closing, with the line "We'll notify you in the app at 12/7 12:00 if you haven't registered." Registration closed → the button is disabled and reads "Registration closed", and "Register" reads "Closed 12/7 23:59", so the two buttons never share a label. Notifications are off on her phone → a message says "Turn on notifications, or you won't get this reminder."
-
-Ask a person only if: she sets a reminder on an event whose opening time is not announced.
-
-### S11 As Jia-Yi, I want a notification the moment registration opens that takes me to the event page, so that I can sign up even between classes.
-
-Done when (each one pass or fail):
-- [ ] Given a reminder on E01, when the clock reaches 12/2 10:00, then exactly one notification appears: "Portfolio Building and Review: registration is open now."
-- [ ] Given that notification, when she taps it, then the app opens on E01's page with the "Register" button visible.
-- [ ] SHOULD NOT: Given she has not set a reminder on E03, then no notification about E03 is ever sent.
-
-Edge cases: her phone is offline at 10:00 → the notification arrives when it reconnects, if registration is still open. E01 is full when she taps → the page shows "Full" instead of the "Register" button. She is in class on silent at 10:00 and opens the app later between classes → any triggered reminder banner stays visible at the top of the app until she taps or dismisses it, as long as registration is still open. The organizer changes the opening or closing time before a notification is sent → the reminders move to the new times, the reminder line updates, and no extra notification is sent.
-
-Ask a person only if: the organizer changes the opening time after the opening notification has already been sent.
-
-### S12 As Jia-Yi, I want one more notification 12 hours before registration closes if I haven't registered, so that I don't miss it by being busy.
-
-Done when (each one pass or fail):
-- [ ] Given a reminder on E01 and no registration, when the clock reaches 12/7 12:00, then one notification appears: "Portfolio Building and Review closes tonight at 23:59", and tapping it opens E01's page.
-- [ ] SHOULD NOT: Given she registered for E01 on 12/3, then no closing notification is sent at 12/7 12:00.
-
-Edge cases: a closing time of 23:59 means registration stays open until the end of that minute (24:00), so 12 hours before closing is 12:00. She registers at 11:59 on 12/7 → no notification at 12:00. The registration window is shorter than 12 hours → only the opening notification is sent. E01 is full before 12/7 12:00 → no closing notification.
-
-Ask a person only if: the app cannot tell whether she has registered, because registration happens on an outside form.
-
-### S16 As Jia-Yi, I want to save an event to my favorites, so that I can come back to it while I'm still deciding.
-
-Done when (each one pass or fail):
-- [ ] Given E04, when Jia-Yi taps "Save", then the button shows "Saved" and E04 appears in her favorites list ("My saved events", a collapsible section at the top of the Events tab).
-- [ ] Given E04 is saved, when she taps "Saved" again, then E04 disappears from her favorites list.
-- [ ] SHOULD NOT: Given she saves an event, then no reminder and no registration are created for it.
-
-Edge cases: a saved event's registration closes → it stays in favorites with the label "Closed".
-
-Ask a person only if: she tries to save an event that has already ended, and it is unclear whether to allow it.
-
-### S17 As Jia-Yi, I want the register, save and remind buttons kept separate, so that I always know which one I tapped.
-
-Done when (each one pass or fail):
-- [ ] Given any event page, when Jia-Yi opens it, then three separate buttons appear, labelled "Register", "Remind me" and "Save".
-- [ ] Given she taps one of them, then only that button changes (except that after "Register", "Remind me" is hidden, as in the edge cases below), and a short message names the action: "Registered", "Reminder set" or "Saved".
-- [ ] SHOULD NOT: Given any event page, then no two of the three buttons share the same label or icon.
-
-Edge cases: registration not open yet → "Register" is greyed out and reads "Opens 12/2 10:00". Already registered → "Register" reads "Registered" and "Remind me" is hidden. Registration closed → "Register" is disabled and reads "Closed 12/7 23:59".
-
-Ask a person only if: an event needs no registration at all (walk-in), so it is unclear whether to show "Register".
-
-### S21 As Jia-Yi, I want my classes and my registered and saved events on one calendar, so that I can see what my final schedule looks like.
-
-Done when (each one pass or fail):
-- [ ] Given the sample timetable is imported, E01 is registered and E04 is saved, when she opens the calendar for 12/06–12/12, then Wed 12/9 shows E01 12:30–16:00 labelled "Registered", E04 13:30–17:00 labelled "Saved", and Research Methods 09:00–12:00 labelled "Class".
-- [ ] Given E01 and E04 overlap on 12/9, when she views that day, then both events are visible and neither covers the other.
-- [ ] SHOULD NOT: Given an event she has neither saved nor registered for, then it never appears on her calendar.
-
-Edge cases: no timetable imported → events still show, with a banner "Import your timetable to see your classes". She removes a saved event → it disappears from the calendar at once. Classes, registered events and saved events each have their own colour and a text label, so they never rely on colour alone.
-
-Ask a person only if: the organizer cancels an event she has registered for.
-
-### S22 As the student club's event organizer, I want to post the event with its opening and closing times, so that students who set reminders are notified on time.
-
-Done when (each one pass or fail):
-- [ ] Given the organizer edits E01 (an event entered with the same title and date as an existing one updates it instead of creating a copy) with opening 12/2 10:00 and closing 12/7 23:59, when they publish it, then E01 appears in the student list as "Not open yet · Opens 12/2 10:00".
-- [ ] Given the closing time is earlier than the opening time, when they press "Publish", then the message "Closing time must be after opening time" appears and the event is not published.
-- [ ] SHOULD NOT: Given the organizer's view, then no student's name or contact details appear anywhere.
-
-Edge cases: the organizer leaves spots empty → students see "No limit". The organizer edits the opening time → the event page shows the new time at once.
-
-Ask a person only if: an organizer wants to post an event for a club other than their own.
-
-## 4. Out of scope and autonomy
-
-Do not build:
-- Filters by type and by free time are excluded (S02, S03), and so is a date-range filter on the event list; only the status chips in S01 are built.
-- Clash warnings such as a "Time conflict" box (S07), next steps after a clash (S08) and the meeting-point map (S09) are excluded. Overlapping items are only shown side by side (S21). Note #17 praises the time-conflict alert, but the decision in section 1 is to fix the reminders first, so clash warnings are left for a later release.
-- Choosing the notification channel or frequency (S13) is excluded; notifications are in-app only.
-- Similar-event suggestions (S14), including a "See similar events" button on the event page, and AI recommendations (S15) are excluded.
-- Grouping by status (S18), removing followed events (S19) and a separate event-management page (S20) are excluded.
-- Accounts and sign-in are excluded, and so are waitlists, payment and check-in.
-- Notifications other than the registration-open notification (S11) and the 12-hours-before-closing reminder (S12) are excluded, and so are ratings, reviews and sharing.
-- Numbers the data does not have, such as "people interested" or "likely to fill up", are excluded, apart from the spots left shown on the event page (S05).
-
-Autonomy:
-Release one uses no AI. Its only action for Jia-Yi is sending two notifications: the registration-open notification at 12/2 10:00 (S11) and the reminder 12 hours before closing at 12/7 12:00 (S12), at the level “Acts, Jia-Yi can undo”: she can turn the reminder off from the event page at any time (S10). It may never register her, set a reminder she did not tap, or send the 12/7 reminder after she has registered. AI recommendations (S15) are the feature most likely to tempt the team. If built later, it starts at “Suggests, Jia-Yi confirms” and may never register her, save an event or set a reminder on its own.
-
-## 5. Spec with prototype
-
-Try first: events tab → tap "Import timetable" and load the sample timetable → open E01, which reads "Not open yet · Opens 12/2 10:00" → tap "Remind me" → see "Reminder set" → set the test clock to 12/2 10:00 → tap the notification "Portfolio Building and Review: registration is open now" → tap "Register" → Calendar tab shows E01 on 12/9 labelled "Registered".
-
-Real in the prototype: status labels and countdowns, worked out from the test clock; the separate "Register", "Remind me" and "Save" buttons and the states they change; the two notifications at 12/2 10:00 and 12/7 12:00, and skipping the second one once Jia-Yi has registered; importing the timetable rows; the calendar showing classes, registered events and saved events; the organizer form refusing a closing time earlier than the opening time ; a test panel that simulates the phone being offline or having notifications turned off, for the edge cases in S10, S11 and S12.
-
-Fake in the prototype: the events, classes, summaries and schedules are typed in; the clock is a test control, not real time; notifications are banners inside the page, not phone push messages, meaning Jia-Yi may miss the registration-opening notification at 10:00 on 12/2 while in class with her phone on silent; "Register" only marks the event as registered, with no real sign-up form; there is one student, Jia-Yi, and no accounts; the Organizer tab has no sign-in; reminders, favorites, registrations and the imported timetable are kept in the browser, so closing and reopening the page keeps them (S10), and a "Reset demo" test control clears them.
-
-Screen: the event page (E01), phone-sized, from top to bottom:
-1. Title "Portfolio Building and Review" with a status badge on the right ("Not open yet"), and below it "Registration: 12/2 10:00 – 12/7 23:59".
-2. Card "Event time": "12/9 (Wed) 12:30–16:00 · 20 spots · 20 of 20 spots left", then "Place": "Career Center Room 201".
-3. Card "Summary", then card "Schedule" (time and activity per row); each card is hidden when the data has none.
-4. Full-width "Register" button (greyed, "Opens 12/2 10:00"), then two buttons side by side: "Remind me" and "Save".
-5. After "Remind me": "We'll notify you in the app at 12/2 10:00 when registration opens, and at 12/7 12:00 if you haven't registered."
-6. Bottom tabs: Events, Calendar, Organizer.
-
-Open question: does registration happen in the app or on the organizer's outside form? If it is an outside form, the app cannot tell whether Jia-Yi has registered, so it cannot decide whether to skip the 12/7 reminder (S12). Release one keeps "Register" inside the app; do not add a link to an outside form.
-
-Data (CSV): 18 rows. E01–E13 are events; C01–C05 are Jia-Yi's classes for the timetable import. Jia-Yi starts with no reminders, favorites or registrations; the checks in Section 3 create them. In agenda, rows are separated by semicolons. No real names, phone numbers or student IDs.
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Event Registration Reminder · release one</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6576; --line:#e3e7ee; --bg:#f3f5f8; --card:#fff;
+    --primary:#2c5f8a; --primary-ink:#fff;
+    --ok:#2e7d55; --warn:#b45309; --grey:#8a93a3;
+    --class-bg:#e4ebf6; --class-bd:#5873a6;
+    --reg-bg:#dcf0e4; --reg-bd:#2e7d55;
+    --sav-bg:#fcefd6; --sav-bd:#b7791f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#dfe4ec;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif}
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  .layout{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;flex-wrap:wrap}
+
+  /* ---------- test panel ---------- */
+  .test{width:330px;background:#262c38;color:#e8ecf3;border-radius:14px;padding:4px 14px 14px;font-size:13px}
+  .test summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:14px}
+  .test .note{color:#aab3c2;margin:0 0 10px}
+  .test .clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+  .test h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#aab3c2;margin:14px 0 6px}
+  .test button{background:#3a4253;color:#fff;border:1px solid #4b5468;border-radius:6px;padding:4px 8px;margin:0 4px 4px 0;font-size:12px}
+  .test button:hover{background:#465068}
+  .test input,.test select{font:inherit;font-size:12px;border-radius:6px;border:1px solid #4b5468;background:#1b2029;color:#fff;padding:4px 6px}
+  .test label{display:flex;align-items:center;gap:6px;margin:4px 0}
+  .test .log{background:#1b2029;border-radius:8px;padding:6px 8px;max-height:220px;overflow:auto;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .test .log div{padding:2px 0;border-bottom:1px solid #2c3340}
+  .test .log .t{color:#8fb4ff}
+  .test .danger{background:#7a2b2b;border-color:#954040}
+
+  /* ---------- phone ---------- */
+  .phone{width:390px;max-width:100%;height:min(820px,calc(100vh - 32px));min-height:560px;background:var(--bg);border-radius:28px;border:8px solid #1d2433;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  @media (max-width:430px){.layout{padding:0;gap:0}.phone{border:0;border-radius:0;height:100vh}.test{width:100%;border-radius:0}}
+  #main{flex:1;overflow-y:auto;padding:14px 14px 20px}
+  .tabs{display:flex;border-top:1px solid var(--line);background:#fff}
+  .tabs button{flex:1;border:0;background:none;padding:10px 0 12px;color:var(--muted);font-size:13px;font-weight:600}
+  .tabs button.on{color:var(--primary);box-shadow:inset 0 3px 0 var(--primary)}
+
+  /* banners (in-app notifications) */
+  #banners{flex:none}
+  .banner{display:flex;align-items:flex-start;gap:8px;background:#1d2433;color:#fff;padding:10px 12px;border-bottom:1px solid #000}
+  .banner .go{flex:1;text-align:left;background:none;border:0;color:#fff;padding:0}
+  .banner .go b{display:block;font-size:14px}
+  .banner .go small{color:#b9c2d3}
+  .banner .x{background:none;border:0;color:#b9c2d3;font-size:20px;line-height:1;padding:0 4px}
+
+  h1{font-size:20px;margin:0}
+  h2{font-size:13px;margin:0 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .muted{color:var(--muted)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .btn{border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-weight:600}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.small{padding:6px 10px;font-size:13px}
+
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
+  .row b{display:block;font-size:15px}
+  .row .meta{color:var(--muted);font-size:13px;margin:2px 0 6px}
+  .label{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px}
+  .s-notopen{background:#e7ecf5;color:#34507a}
+  .s-open{background:#dcf0e4;color:#1f6643}
+  .s-soon{background:#fde7cf;color:#9a3f05}
+  .s-closed{background:#eceef1;color:#5b6576}
+  .s-none{background:#eceef1;color:#5b6576}
+  .empty{background:#fff;border:1px dashed #c9d0db;border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
+
+  .saved{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+  .saved>button{width:100%;display:flex;justify-content:space-between;background:none;border:0;padding:10px 12px;font-weight:700;color:var(--ink)}
+  .saved .inner{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+  .saved .row{background:#fafbfc}
+
+  /* event page */
+  .back{background:none;border:0;color:var(--primary);font-weight:600;padding:0;margin-bottom:10px}
+  .titlerow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .titlerow .label{flex:none;margin-top:3px}
+  .regline{margin:6px 0 2px;color:var(--muted)}
+  .countdown{margin:2px 0 0;font-weight:700}
+  .countdown.urgent{color:var(--warn)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+  .card p{margin:0 0 8px}
+  .card p:last-child{margin:0}
+  .sched{list-style:none;margin:0;padding:0}
+  .sched li{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+  .sched li:first-child{border-top:0}
+  .sched .tm{flex:none;width:96px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .actions{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .actions .pair{display:flex;gap:8px}
+  .actions .pair button{flex:1}
+  .act{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px;font-weight:700;border:2px solid var(--primary);background:#fff;color:var(--primary)}
+  .act svg{width:18px;height:18px;flex:none}
+  .act.reg{background:var(--primary);color:#fff}
+  .act.reg:disabled{background:#c9d0db;border-color:#c9d0db;color:#4c5566}
+  .act:disabled{border-color:#c9d0db;color:#7d8696;background:#f0f2f5}
+  .act.on{background:#e6eef6}
+  .act.reg.done:disabled{background:var(--reg-bg);border-color:var(--ok);color:var(--ok)}
+  .remline{margin:10px 0 0;background:#eef3f9;border-radius:10px;padding:10px;font-size:14px}
+  .warn{margin:8px 0 0;background:#fff4e5;color:#8a3b00;border-radius:10px;padding:10px;font-size:14px;font-weight:600}
+
+  /* calendar */
+  .weeknav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+  .weeknav b{font-size:16px}
+  .legend{display:flex;gap:10px;font-size:12px;margin:8px 0 10px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend i{width:12px;height:12px;border-radius:3px;border-left:3px solid}
+  .day{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .day h3{margin:0 0 6px;font-size:14px}
+  .day.today h3::after{content:" · today";color:var(--primary);font-weight:600}
+  .grid{position:relative}
+  .hr{position:absolute;left:0;right:0;border-top:1px solid #edf0f4;font-size:10px;color:#98a1b0}
+  .hr span{position:relative;top:-7px;background:#fff;padding-right:4px}
+  .item{position:absolute;border-radius:6px;padding:3px 5px;font-size:11.5px;line-height:1.25;overflow:hidden;border-left:4px solid;text-align:left;color:var(--ink);border-top:0;border-right:0;border-bottom:0}
+  .item .k{display:block;font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
+  .item b{display:block}
+  .k-class{background:var(--class-bg);border-color:var(--class-bd)} .k-class .k{color:var(--class-bd)}
+  .k-reg{background:var(--reg-bg);border-color:var(--reg-bd)} .k-reg .k{color:var(--reg-bd)}
+  .k-sav{background:var(--sav-bg);border-color:var(--sav-bd)} .k-sav .k{color:#8a5a12}
+  .infobar{background:#eef3f9;border-radius:10px;padding:10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+  /* organizer */
+  .form label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
+  .form input,.form select{width:100%;font:inherit;padding:8px;border:1px solid #c9d0db;border-radius:8px;background:#fff}
+  .form .two{display:flex;gap:8px}.form .two>div{flex:1}
+  .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:14px}
+  .msg.err{background:#fde8e8;color:#9b1c1c}
+  .msg.ok{background:#dcf0e4;color:#1f6643}
+
+  /* sheet + toast */
+  .sheetwrap{position:absolute;inset:0;background:rgba(20,25,35,.45);display:flex;align-items:flex-end;z-index:5}
+  .sheet{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px}
+  .sheet h2{font-size:17px;color:var(--ink);text-transform:none;letter-spacing:0}
+  .sheet .rowbtn{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="layout">
+  <details class="test" id="testPanel">
+    <summary>Test controls (not part of the product)</summary>
+    <p class="note">Simulated clock, phone state and notification log for checking the release-one tasks.</p>
+    <div class="clock" id="tClock"></div>
+    <div>
+      <input type="datetime-local" id="tInput" step="60">
+      <button data-action="tSet">Set clock</button>
+    </div>
+    <h3>Jump to</h3>
+    <div id="tPresets"></div>
+    <h3>Move forward</h3>
+    <div>
+      <button data-action="tStep" data-ms="60000">+1 min</button>
+      <button data-action="tStep" data-ms="600000">+10 min</button>
+      <button data-action="tStep" data-ms="3600000">+1 hour</button>
+      <button data-action="tStep" data-ms="86400000">+1 day</button>
+    </div>
+    <div>
+      <button data-action="tPlay" id="tPlay">▶ Play</button>
+      <select id="tSpeed">
+        <option value="1">1×</option>
+        <option value="10">10×</option>
+        <option value="60" selected>60×</option>
+        <option value="600">600×</option>
+      </select>
+    </div>
+    <h3>Phone</h3>
+    <label><input type="checkbox" id="tOffline"> Phone is offline</label>
+    <label><input type="checkbox" id="tNotifOff"> Notifications turned off on the phone</label>
+    <h3>Event full</h3>
+    <select id="tFullSel" style="width:100%"></select>
+    <label><input type="checkbox" id="tFull"> Mark this event full</label>
+    <h3>Notification log</h3>
+    <div class="log" id="tLog"></div>
+    <h3>Demo</h3>
+    <button class="danger" data-action="tReset">Reset demo</button>
+  </details>
+
+  <div class="phone" id="phone">
+    <div id="banners"></div>
+    <main id="main"></main>
+    <nav class="tabs" id="tabs">
+      <button data-action="tab" data-id="events">Events</button>
+      <button data-action="tab" data-id="calendar">Calendar</button>
+      <button data-action="tab" data-id="organizer">Organizer</button>
+    </nav>
+    <div id="sheet"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<!-- Section 5 sample data, typed in as-is -->
+<script type="text/csv" id="data">
 id,type,title,day,start,end,place,reg_opens,reg_closes,spots,registered,summary,agenda
 E01,event,Portfolio Building and Review,2026-12-09,12:30,16:00,Career Center Room 201,2026-12-02 10:00,2026-12-07 23:59,20,0,,
 E02,event,Resume Writing and Review,2026-12-05,18:30,20:00,Career Center Room 201,2026-11-20 10:00,2026-11-27 23:59,20,10,,
@@ -246,13 +217,521 @@ C02,class,Digital Content Strategy,Tue,13:00,16:00,Communication Building 305,,,
 C03,class,Research Methods,Wed,09:00,12:00,Communication Building 210,,,,,,
 C04,class,Media Practice,Thu,14:00,17:00,Media Lab 1,,,,,,
 C05,class,Industry Analysis,Fri,10:00,12:00,Management Building 401,,,,,,
+</script>
 
-## 6. Persona review
+<script>
+(function(){
+'use strict';
 
-Reviewer given: Jia-Yi, a university student with a packed class schedule, who uses only her phone, has about 10 minutes between classes, is in class with her phone on silent at 10:00 on 12/2, and will only join free campus events.
+/* ================= time helpers =================
+   All times are Taipei wall-clock times stored as "naive" UTC milliseconds,
+   so the device's own time zone never changes what the app shows. */
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pad = n => String(n).padStart(2,'0');
+function parseDT(s){ if(!s) return null; const m = String(s).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/); return m ? Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : null; }
+function parseD(s){ const m = String(s||'').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Date.UTC(+m[1], m[2]-1, +m[3]) : null; }
+function hmToMin(s){ const m = String(s||'').trim().match(/^(\d{1,2}):(\d{2})$/); if(!m) return null; const h=+m[1], mi=+m[2]; if(h>23||mi>59) return null; return h*60+mi; }
+function minToHM(m){ return pad(Math.floor(m/60))+':'+pad(m%60); }
+const U = t => new Date(t);
+function hm(t){ const d=U(t); return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()); }
+function md(t){ const d=U(t); return (d.getUTCMonth()+1)+'/'+d.getUTCDate(); }
+function mdhm(t){ return md(t)+' '+hm(t); }
+function wd(t){ return WD[U(t).getUTCDay()]; }
+function dayStart(t){ return Math.floor(t/DAY)*DAY; }
+function calDays(a,b){ return Math.round((dayStart(b)-dayStart(a))/DAY); }
+function isoDate(t){ const d=U(t); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function isoLocal(t){ return isoDate(t)+'T'+hm(t); }
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-Hole, quoted: "S10/S11: At 10:00 on 12/2, Jia-Yi is in class with her phone on silent, and notifications are banners inside the page rather than phone push messages—so when she next checks between classes, she has no persistent alert or queue of unseen banners."
+/* ================= CSV ================= */
+function parseCSV(text){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()!==''));
+}
+const DATA_CSV = document.getElementById('data').textContent.trim();
+function baseEvents(){
+  const rows = parseCSV(DATA_CSV); const h = rows[0];
+  return rows.slice(1).map(r => Object.fromEntries(h.map((k,i)=>[k,(r[i]||'').trim()])))
+    .filter(o => o.type==='event')
+    .map(o => ({ id:o.id, title:o.title, day:o.day, start:o.start, end:o.end, place:o.place,
+      opens:o.reg_opens, closes:o.reg_closes,
+      spots: o.spots==='' ? null : +o.spots, registered: o.registered==='' ? 0 : +o.registered,
+      summary:o.summary, agenda:o.agenda }));
+}
 
-The line you changed: Before: S11 Edge cases: "her phone is offline at 10:00 → the notification arrives when it reconnects, if registration is still open. E01 is full when she taps → the page shows 'Full' instead of the 'Register' button." After: the same lines, plus "She is in class on silent at 10:00 and opens the app later between classes → any triggered reminder banner stays visible at the top of the app until she taps or dismisses it, as long as registration is still open."
+/* ================= state ================= */
+const STORE = 'campus-reminder-release1';
+function freshState(){
+  return { clock: Date.UTC(2026,10,30,20,0,0), events: baseEvents(), classes: [], timetableImported:false,
+    reminders:{}, registered:{}, saved:{}, banners:[], pending:[], log:[],
+    offline:false, notifOff:false, full:{}, savedOpen:true };
+}
+let S = freshState();
+try { const raw = localStorage.getItem(STORE); if(raw) S = Object.assign(freshState(), JSON.parse(raw)); } catch(e){}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
 
-Left alone: "S04: Jia-Yi only uses her phone between classes, yet the timetable import assumes a `.csv` file without showing how she creates or exports it on a phone." True, and release one tests calendar display with the sample `.csv` file first rather than building a school-portal sync or manual class editor; we kept the `.csv` assumption explicit in S04 so nobody mistakes the prototype for live school integration.
+const ui = { tab:'events', eventId:null, from:'events', filter:'all', week:null, sheet:false, impMsg:'', orgMsg:null };
+
+/* ================= derived event facts ================= */
+const byId = id => S.events.find(e => e.id===id);
+function T(ev){
+  const d = parseD(ev.day), s = hmToMin(ev.start), e = hmToMin(ev.end);
+  const openAt = parseDT(ev.opens), closeMin = parseDT(ev.closes);
+  return { startAt: d + s*MIN, endAt: d + e*MIN, openAt, closeMin,
+    closeAt: closeMin==null ? null : closeMin + MIN,          // 23:59 means open until the end of that minute
+    hasWindow: openAt!=null && closeMin!=null };
+}
+const closeNotifyAt = t => t.closeAt - 12*HOUR;
+const closeReminderPossible = t => t.closeAt - t.openAt >= 12*HOUR;
+const isOpenNow = (t, now) => t.hasWindow && now >= t.openAt && now < t.closeAt;
+
+function status(ev, now){
+  const t = T(ev);
+  if(!t.hasWindow) return { key:'none', text:'Registration time not announced', badge:'Registration time not announced' };
+  if(now < t.openAt) return { key:'notopen', text:'Not open yet · Opens '+mdhm(t.openAt), badge:'Not open yet' };
+  if(now >= t.closeAt) return { key:'closed', text:'Closed', badge:'Closed' };
+  if(calDays(now, t.closeMin) <= 3){ const x='Closing soon · '+mdhm(t.closeMin); return { key:'soon', text:x, badge:x }; }
+  return { key:'open', text:'Open', badge:'Open' };
+}
+function spotsLeft(ev){
+  if(ev.spots==null) return null;
+  if(S.full[ev.id]) return 0;
+  return Math.max(0, ev.spots - (ev.registered||0) - (S.registered[ev.id] ? 1 : 0));
+}
+function isFull(ev){ const l = spotsLeft(ev); return l===null ? !!S.full[ev.id] : l<=0; }
+function dateLine(ev){ const d = parseD(ev.day); return md(d)+' ('+wd(d)+') '+ev.start+'–'+ev.end; }
+const placeOf = ev => ev.place && ev.place.trim() ? ev.place : 'Place to be announced';
+
+/* ================= notifications (S11, S12) ================= */
+function log(msg){ S.log.unshift({ at:S.clock, msg }); S.log = S.log.slice(0,40); }
+function notifText(ev, kind){
+  if(kind==='open') return ev.title+': registration is open now.';
+  const t = T(ev), n = closeNotifyAt(t);
+  let when;
+  if(calDays(n, t.closeMin)===0) when = (U(t.closeMin).getUTCHours()>=18 ? 'tonight at ' : 'today at ') + hm(t.closeMin);
+  else when = 'on ' + mdhm(t.closeMin);
+  return ev.title+' closes '+when;
+}
+function deliver(id, kind, text){
+  S.banners.push({ key: String(Date.now())+Math.random(), eventId:id, kind, text, at:S.clock });
+  log('Delivered: '+text);
+}
+function send(ev, kind){
+  const text = notifText(ev, kind);
+  if(S.notifOff){ log('Not delivered (notifications turned off): '+text); return; }
+  if(S.offline){ S.pending.push({ eventId:ev.id, kind, text }); log('Held until the phone is online: '+text); return; }
+  deliver(ev.id, kind, text);
+}
+function stillApplies(p){
+  const ev = byId(p.eventId); if(!ev || !S.reminders[p.eventId]) return false;
+  const t = T(ev); if(!isOpenNow(t, S.clock)) return false;
+  if(p.kind==='close' && (S.registered[ev.id] || isFull(ev))) return false;
+  return true;
+}
+function flushPending(){
+  const list = S.pending; S.pending = [];
+  list.forEach(p => stillApplies(p) ? deliver(p.eventId, p.kind, p.text) : log('Dropped (no longer applies): '+p.text));
+}
+/* Runs after every clock or state change. Only reminders Jia-Yi set herself can send anything. */
+function evaluate(){
+  const now = S.clock; let changed = false;
+  for(const id of Object.keys(S.reminders)){
+    const ev = byId(id); if(!ev) continue;
+    const t = T(ev); if(!t.hasWindow) continue;
+    const r = S.reminders[id], open = isOpenNow(t, now);
+    if(r.openPlanned && !r.openSent && now >= t.openAt && open){ r.openSent = true; send(ev,'open'); changed = true; }
+    if(!r.closeSent && !S.registered[id] && closeReminderPossible(t)){
+      const n = closeNotifyAt(t);
+      if(r.setAt <= n && now >= n && open && !isFull(ev)){ r.closeSent = true; send(ev,'close'); changed = true; }
+    }
+  }
+  const before = S.banners.length;
+  S.banners = S.banners.filter(b => { const ev = byId(b.eventId); return ev && S.reminders[b.eventId] && isOpenNow(T(ev), now); });
+  if(S.banners.length !== before) changed = true;
+  return changed;
+}
+
+/* ================= button states (S10, S16, S17) ================= */
+function registerState(ev){
+  const t = T(ev), now = S.clock;
+  if(S.registered[ev.id]) return { label:'Registered', disabled:true, done:true };
+  if(!t.hasWindow) return { label:'Registration time not announced', disabled:true };
+  if(now < t.openAt) return { label:'Opens '+mdhm(t.openAt), disabled:true };
+  if(now >= t.closeAt) return { label:'Closed '+mdhm(t.closeMin), disabled:true };
+  if(isFull(ev)) return { label:'Full', disabled:true };
+  return { label:'Register', disabled:false };
+}
+function remindState(ev){
+  const t = T(ev), now = S.clock;
+  if(S.registered[ev.id]) return { hidden:true };
+  if(S.reminders[ev.id]) return { label:'Reminder set', on:true };
+  if(!t.hasWindow) return { label:'Opening time not announced', disabled:true };
+  if(now >= t.closeAt) return { label:'Registration closed', disabled:true };
+  if(now >= t.openAt){
+    if(isFull(ev)) return { label:'Event is full', disabled:true };
+    if(!closeReminderPossible(t) || now >= closeNotifyAt(t)) return { label:'No reminder time left', disabled:true };
+  }
+  return { label:'Remind me' };
+}
+function saveState(ev){
+  if(S.saved[ev.id]) return { label:'Saved', on:true };
+  if(S.clock >= T(ev).endAt) return { label:'Event ended', disabled:true };
+  return { label:'Save' };
+}
+function reminderLine(ev){
+  const r = S.reminders[ev.id]; if(!r || S.registered[ev.id]) return '';
+  const t = T(ev), now = S.clock;
+  const willOpen = r.openPlanned && !r.openSent;
+  const willClose = closeReminderPossible(t) && !r.closeSent && r.setAt <= closeNotifyAt(t) && now < closeNotifyAt(t);
+  const o = mdhm(t.openAt), c = mdhm(closeNotifyAt(t));
+  if(willOpen && willClose) return "We'll notify you in the app at "+o+" when registration opens, and at "+c+" if you haven't registered.";
+  if(willOpen) return "We'll notify you in the app at "+o+" when registration opens.";
+  if(willClose) return "We'll notify you in the app at "+c+" if you haven't registered.";
+  return 'No more notifications are scheduled for this event.';
+}
+
+/* ================= icons ================= */
+const ICON = {
+  register:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'
+};
+
+/* ================= rendering ================= */
+const $ = id => document.getElementById(id);
+let lastMinute = null;
+
+function render(){
+  lastMinute = Math.floor(S.clock/MIN);
+  renderBanners(); renderTabs(); renderTest();
+  if(ui.tab !== 'organizer') renderMain();
+}
+function renderTabs(){
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.id===ui.tab));
+}
+function renderBanners(){
+  $('banners').innerHTML = S.banners.map(b =>
+    '<div class="banner" role="alert">'+
+      '<button class="go" data-action="bannerOpen" data-id="'+esc(b.key)+'"><b>'+esc(b.text)+'</b><small>Tap to open the event · '+esc(mdhm(b.at))+'</small></button>'+
+      '<button class="x" aria-label="Dismiss" data-action="bannerDismiss" data-id="'+esc(b.key)+'">×</button>'+
+    '</div>').join('');
+}
+function renderMain(){
+  const main = $('main');
+  if(ui.tab==='events') main.innerHTML = ui.eventId ? eventPage() : eventList();
+  else if(ui.tab==='calendar') main.innerHTML = calendar();
+  else if(ui.tab==='organizer') main.innerHTML = organizer();
+}
+function eventRow(ev){
+  const st = status(ev, S.clock);
+  return '<li><button class="row" data-action="open" data-id="'+esc(ev.id)+'">'+
+    '<b>'+esc(ev.title)+'</b><div class="meta">'+esc(dateLine(ev))+' · '+esc(placeOf(ev))+'</div>'+
+    '<span class="label s-'+st.key+'">'+esc(st.text)+'</span></button></li>';
+}
+function eventList(){
+  const now = S.clock;
+  const upcoming = S.events.filter(e => T(e).endAt > now).sort((a,b) => T(a).startAt - T(b).startAt || a.id.localeCompare(b.id));
+  const counts = { all: upcoming.length, notopen:0, open:0, soon:0, closed:0 };
+  upcoming.forEach(e => { const k = status(e, now).key; if(k in counts) counts[k]++; });
+  const chips = [['all','All'],['notopen','Not open yet'],['open','Open'],['soon','Closing soon'],['closed','Closed']]
+    .map(([k,l]) => '<button class="chip'+(ui.filter===k?' on':'')+'" data-action="chip" data-id="'+k+'">'+l+' '+counts[k]+'</button>').join('');
+  const shown = ui.filter==='all' ? upcoming : upcoming.filter(e => status(e, now).key===ui.filter);
+  const savedEvs = S.events.filter(e => S.saved[e.id]).sort((a,b) => T(a).startAt - T(b).startAt);
+  let html = '<div class="top"><h1>Campus events</h1><button class="btn small" data-action="import">Import timetable</button></div>';
+  html += '<section class="saved"><button data-action="toggleSaved" aria-expanded="'+S.savedOpen+'"><span>My saved events ('+savedEvs.length+')</span><span>'+(S.savedOpen?'▴':'▾')+'</span></button>';
+  if(S.savedOpen) html += '<div class="inner">'+(savedEvs.length ? '<ul class="list">'+savedEvs.map(eventRow).join('')+'</ul>' : '<div class="muted" style="padding:0 4px 4px">Nothing saved yet.</div>')+'</div>';
+  html += '</section>';
+  if(!upcoming.length) return html + '<div class="empty">No upcoming events yet</div>';
+  html += '<div class="chips">'+chips+'</div>';
+  html += shown.length ? '<ul class="list">'+shown.map(eventRow).join('')+'</ul>' : '<div class="empty">No events with this status</div>';
+  return html;
+}
+function countdown(ev){
+  const t = T(ev), now = S.clock;
+  if(!t.hasWindow || now < t.openAt) return '';
+  if(now >= t.closeAt) return '<p class="countdown">Closed '+esc(mdhm(t.closeMin))+'</p>';
+  const left = t.closeAt - now;
+  if(left < HOUR) return '<p class="countdown urgent">Closes in '+Math.ceil(left/MIN)+' min ('+esc(mdhm(t.closeMin))+')</p>';
+  const d = calDays(now, t.closeMin);
+  if(d===0) return '<p class="countdown urgent">Closes today at '+esc(hm(t.closeMin))+'</p>';
+  return '<p class="countdown">Closes in '+d+' day'+(d===1?'':'s')+' ('+esc(mdhm(t.closeMin))+')</p>';
+}
+function eventPage(){
+  const ev = byId(ui.eventId);
+  if(!ev){ ui.eventId = null; return eventList(); }
+  const t = T(ev), st = status(ev, S.clock);
+  let h = '<button class="back" data-action="back">‹ '+(ui.from==='calendar'?'Calendar':'Events')+'</button>';
+  h += '<div class="titlerow"><h1>'+esc(ev.title)+'</h1><span class="label s-'+st.key+'">'+esc(st.badge)+'</span></div>';
+  h += '<p class="regline">'+(t.hasWindow ? 'Registration: '+esc(mdhm(t.openAt))+' – '+esc(mdhm(t.closeMin)) : 'Registration time not announced')+'</p>';
+  h += countdown(ev);
+  const left = spotsLeft(ev);
+  const spots = ev.spots==null ? 'No limit'+(S.full[ev.id]?' · Full':'') : ev.spots+' spots · '+left+' of '+ev.spots+' spots left';
+  h += '<div class="card"><h2>Event time</h2><p>'+esc(dateLine(ev))+' · '+esc(spots)+'</p><h2>Place</h2><p>'+esc(placeOf(ev))+'</p></div>';
+  if(ev.summary && ev.summary.trim()) h += '<div class="card"><h2>Summary</h2><p>'+esc(ev.summary)+'</p></div>';
+  const rows = String(ev.agenda||'').split(';').map(s=>s.trim()).filter(Boolean);
+  if(rows.length) h += '<div class="card"><h2>Schedule</h2><ul class="sched">'+rows.map(r => { const m = r.match(/^(\S+)\s+(.*)$/); return '<li><span class="tm">'+esc(m?m[1]:'')+'</span><span>'+esc(m?m[2]:r)+'</span></li>'; }).join('')+'</ul></div>';
+
+  const R = registerState(ev), M = remindState(ev), V = saveState(ev);
+  h += '<div class="actions">';
+  h += '<button class="act reg'+(R.done?' done':'')+'" data-action="register" data-id="'+esc(ev.id)+'"'+(R.disabled?' disabled':'')+'>'+ICON.register+'<span>'+esc(R.label)+'</span></button>';
+  h += '<div class="pair">';
+  if(!M.hidden) h += '<button class="act'+(M.on?' on':'')+'" aria-pressed="'+!!M.on+'" data-action="remind" data-id="'+esc(ev.id)+'"'+(M.disabled?' disabled':'')+'>'+ICON.bell+'<span>'+esc(M.label)+'</span></button>';
+  h += '<button class="act'+(V.on?' on':'')+'" aria-pressed="'+!!V.on+'" data-action="save" data-id="'+esc(ev.id)+'"'+(V.disabled?' disabled':'')+'>'+ICON.bookmark.replace('FILL', V.on?'currentColor':'none')+'<span>'+esc(V.label)+'</span></button>';
+  h += '</div></div>';
+  const line = reminderLine(ev);
+  if(line) h += '<p class="remline">'+esc(line)+'</p>';
+  if(S.reminders[ev.id] && !S.registered[ev.id] && S.notifOff) h += '<p class="warn">Turn on notifications, or you won\'t get this reminder.</p>';
+  return h;
+}
+
+/* ---------- calendar (S21) ---------- */
+function weekStart(){ if(ui.week!=null) return ui.week; const d = dayStart(S.clock); return d - U(d).getUTCDay()*DAY; }
+function calendar(){
+  const ws = weekStart(), PX = 44;
+  let h = '<div class="weeknav"><button class="btn small" data-action="calPrev" aria-label="Previous week">‹</button><b>'+md(ws)+' – '+md(ws+6*DAY)+'</b><button class="btn small" data-action="calNext" aria-label="Next week">›</button></div>';
+  h += '<div style="text-align:center;margin-top:-4px"><button class="btn small" data-action="calToday">This week</button></div>';
+  if(!S.timetableImported) h += '<div class="infobar" style="margin-top:10px"><span>Import your timetable to see your classes</span><button class="btn small" data-action="import">Import</button></div>';
+  h += '<div class="legend"><span><i class="k-class"></i>Class</span><span><i class="k-reg"></i>Registered</span><span><i class="k-sav"></i>Saved</span></div>';
+  for(let i=0;i<7;i++){
+    const d = ws + i*DAY, wdn = WD[i], items = [];
+    S.classes.filter(c => c.day===wdn).forEach(c => items.push({ s:hmToMin(c.start), e:hmToMin(c.end), title:c.name, k:'class', label:'Class' }));
+    S.events.filter(ev => (S.registered[ev.id] || S.saved[ev.id]) && parseD(ev.day)===d).forEach(ev => {
+      const reg = !!S.registered[ev.id];
+      items.push({ s:hmToMin(ev.start), e:hmToMin(ev.end), title:ev.title, k:reg?'reg':'sav', label:reg?'Registered':'Saved', id:ev.id });
+    });
+    h += '<div class="day'+(d===dayStart(S.clock)?' today':'')+'"><h3>'+wdn+' '+md(d)+'</h3>';
+    if(!items.length){ h += '<div class="muted" style="font-size:13px">Nothing scheduled</div></div>'; continue; }
+    // lay overlapping items out side by side
+    items.sort((a,b) => a.s-b.s || b.e-a.e);
+    let cluster=[], end=-1; const clusters=[];
+    items.forEach(it => { if(cluster.length && it.s>=end){ clusters.push(cluster); cluster=[]; end=-1; } cluster.push(it); end=Math.max(end,it.e); });
+    clusters.push(cluster);
+    clusters.forEach(cl => { const cols=[]; cl.forEach(it => { let c = cols.findIndex(x => x<=it.s); if(c<0){ c=cols.length; cols.push(0); } cols[c]=it.e; it.col=c; }); cl.forEach(it => it.n=cols.length); });
+    const lo = Math.floor(Math.min(...items.map(x=>x.s))/60)*60, hi = Math.ceil(Math.max(...items.map(x=>x.e))/60)*60;
+    const height = (hi-lo)/60*PX;
+    h += '<div class="grid" style="height:'+height+'px">';
+    for(let m=lo;m<=hi;m+=60) h += '<div class="hr" style="top:'+((m-lo)/60*PX)+'px"><span>'+minToHM(m)+'</span></div>';
+    items.forEach(it => {
+      const top = (it.s-lo)/60*PX, hgt = Math.max((it.e-it.s)/60*PX-2, 34);
+      const left = 'calc(40px + (100% - 40px) * '+it.col+' / '+it.n+')', width = 'calc((100% - 40px) / '+it.n+' - 3px)';
+      const tag = it.id ? 'button data-action="calOpen" data-id="'+esc(it.id)+'"' : 'div';
+      h += '<'+tag+' class="item k-'+it.k+'" style="top:'+top+'px;height:'+hgt+'px;left:'+left+';width:'+width+'"><span class="k">'+it.label+'</span><b>'+esc(it.title)+'</b>'+minToHM(it.s)+'–'+minToHM(it.e)+'</'+(it.id?'button':'div')+'>';
+    });
+    h += '</div></div>';
+  }
+  return h;
+}
+
+/* ---------- organizer (S22) ---------- */
+function organizer(){
+  const opts = S.events.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(e => '<option value="'+esc(e.id)+'">'+esc(e.title)+' ('+esc(md(parseD(e.day)))+')</option>').join('');
+  return '<div class="top"><h1>Organizer</h1></div>'+
+    '<p class="muted" style="margin:0">Post an event with its registration window. Publishing an event with the same title and date as an existing one updates it.</p>'+
+    '<div class="form" id="orgForm">'+
+      '<label for="oSel">Start from</label><select id="oSel"><option value="">New event</option>'+opts+'</select>'+
+      '<label for="oTitle">Title</label><input id="oTitle">'+
+      '<label for="oDay">Date</label><input id="oDay" type="date">'+
+      '<div class="two"><div><label for="oStart">Starts</label><input id="oStart" type="time"></div><div><label for="oEnd">Ends</label><input id="oEnd" type="time"></div></div>'+
+      '<label for="oPlace">Place</label><input id="oPlace" placeholder="Leave empty if not decided">'+
+      '<label for="oOpens">Registration opens</label><input id="oOpens" type="datetime-local">'+
+      '<label for="oCloses">Registration closes</label><input id="oCloses" type="datetime-local">'+
+      '<label for="oSpots">Spots</label><input id="oSpots" type="number" min="1" placeholder="Leave empty for no limit">'+
+      '<div style="margin-top:14px"><button class="btn primary" data-action="publish">Publish</button></div>'+
+      '<div id="oMsg"></div>'+
+    '</div>';
+}
+function fillOrganizer(id){
+  const ev = byId(id) || {};
+  $('oTitle').value = ev.title||''; $('oDay').value = ev.day||''; $('oStart').value = ev.start||''; $('oEnd').value = ev.end||'';
+  $('oPlace').value = ev.place||''; $('oOpens').value = (ev.opens||'').replace(' ','T'); $('oCloses').value = (ev.closes||'').replace(' ','T');
+  $('oSpots').value = ev.spots==null ? '' : ev.spots; $('oMsg').innerHTML = '';
+}
+function publish(){
+  const v = id => $(id).value.trim();
+  const msg = (t, ok) => { $('oMsg').innerHTML = '<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>'; };
+  const title = v('oTitle'), day = v('oDay'), start = v('oStart'), end = v('oEnd'), opens = v('oOpens'), closes = v('oCloses'), spotsS = v('oSpots');
+  if(!title || !day || !start || !end) return msg('Enter a title, date, start and end time.');
+  if(hmToMin(end) <= hmToMin(start)) return msg('End time must be after start time.');
+  if(!!opens !== !!closes) return msg('Enter both the opening and closing times, or leave both empty.');
+  if(opens && parseDT(closes) <= parseDT(opens)) return msg('Closing time must be after opening time');
+  let spots = null;
+  if(spotsS !== ''){ spots = parseInt(spotsS,10); if(!(spots>0)) return msg('Spots must be a whole number above 0, or empty for no limit.'); }
+  const fields = { title, day, start, end, place: v('oPlace'), opens: opens.replace('T',' '), closes: closes.replace('T',' '), spots };
+  let ev = S.events.find(e => e.title.trim().toLowerCase()===title.toLowerCase() && e.day===day);
+  if(ev) Object.assign(ev, fields);
+  else {
+    const n = Math.max(0, ...S.events.map(e => parseInt(e.id.slice(1),10)||0)) + 1;
+    ev = Object.assign({ id:'E'+pad(n), registered:0, summary:'', agenda:'' }, fields);
+    S.events.push(ev);
+  }
+  evaluate(); save(); renderBanners(); renderTest();
+  msg('Published. Students see: '+status(ev, S.clock).text, true);
+}
+
+/* ---------- timetable import (S04) ---------- */
+const DAYS = { mon:'Mon',monday:'Mon',tue:'Tue',tues:'Tue',tuesday:'Tue',wed:'Wed',wednesday:'Wed',thu:'Thu',thur:'Thu',thurs:'Thu',thursday:'Thu',fri:'Fri',friday:'Fri',sat:'Sat',saturday:'Sat',sun:'Sun',sunday:'Sun' };
+function importTimetable(text){
+  const fail = "This file can't be read";
+  if(typeof text!=='string' || /\u0000/.test(text)) return fail;
+  const rows = parseCSV(text.replace(/^﻿/,''));
+  if(rows.length < 2) return fail;
+  const h = rows[0].map(x => x.trim().toLowerCase());
+  const col = names => { for(const n of names){ const i = h.indexOf(n); if(i>=0) return i; } return -1; };
+  const iDay = col(['day']), iS = col(['start']), iE = col(['end']), iN = col(['course name','course','name','title','class']), iT = col(['type']), iP = col(['place']);
+  if(iDay<0 || iS<0 || iE<0 || iN<0) return fail;
+  const classes = [], seen = new Set(); let skipped = 0;
+  rows.slice(1).forEach(r => {
+    if(iT>=0 && (r[iT]||'').trim().toLowerCase()!=='class') return;
+    const day = DAYS[(r[iDay]||'').trim().toLowerCase()], s = hmToMin(r[iS]), e = hmToMin(r[iE]), name = (r[iN]||'').trim();
+    if(!day || s==null || e==null || e<=s || !name){ skipped++; return; }
+    const key = [day,s,e,name].join('|'); if(seen.has(key)) return; seen.add(key);
+    classes.push({ day, start:minToHM(s), end:minToHM(e), name, place: iP>=0 ? (r[iP]||'').trim() : '' });
+  });
+  if(!classes.length && !skipped) return fail;
+  S.classes = classes; S.timetableImported = true;   // importing again replaces the classes, so nothing is doubled
+  const n = classes.length;
+  let m = n+' class'+(n===1?'':'es')+' imported';
+  if(skipped) m += ' · '+skipped+' class'+(skipped===1?'':'es')+' skipped';
+  return m;
+}
+function renderSheet(){
+  $('sheet').innerHTML = !ui.sheet ? '' :
+    '<div class="sheetwrap"><div class="sheet" role="dialog" aria-label="Import timetable"><h2>Import timetable</h2>'+
+    '<p class="muted" style="margin:4px 0 0">Choose a .csv file with the columns day, start, end and course name.</p>'+
+    '<div class="rowbtn"><input type="file" id="tFile" accept=".csv,text/csv">'+
+    '<button class="btn" data-action="sample">Use sample timetable</button></div>'+
+    '<div id="impMsg">'+(ui.impMsg ? '<div class="msg '+(ui.impMsg.indexOf("can't")>=0?'err':'ok')+'">'+esc(ui.impMsg)+'</div>' : '')+'</div>'+
+    '<div style="margin-top:12px"><button class="btn primary" data-action="closeSheet">Done</button></div></div></div>';
+}
+function showImportResult(m){
+  ui.impMsg = m; save(); renderSheet(); toast(m);
+  if(ui.tab!=='organizer') renderMain();
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 1800); }
+
+/* ---------- test panel ---------- */
+const PRESETS = [[2026,10,30,20,0],[2026,11,2,9,55],[2026,11,2,10,0],[2026,11,3,10,0],[2026,11,4,10,0],[2026,11,7,9,0],[2026,11,7,11,59],[2026,11,7,12,0],[2026,11,7,23,30],[2026,11,8,0,0]];
+$('tPresets').innerHTML = PRESETS.map(p => { const t = Date.UTC(...p); return '<button data-action="tPreset" data-ms="'+t+'">'+mdhm(t)+'</button>'; }).join('');
+function renderTest(){
+  const d = U(S.clock);
+  $('tClock').textContent = wd(S.clock)+' '+md(S.clock)+' '+hm(S.clock)+':'+pad(d.getUTCSeconds());
+  if(document.activeElement !== $('tInput')) $('tInput').value = isoLocal(S.clock);
+  $('tOffline').checked = S.offline; $('tNotifOff').checked = S.notifOff;
+  const sel = $('tFullSel'), cur = sel.value || 'E01';
+  sel.innerHTML = S.events.map(e => '<option value="'+esc(e.id)+'">'+esc(e.id+' '+e.title)+'</option>').join('');
+  sel.value = byId(cur) ? cur : 'E01';
+  $('tFull').checked = !!S.full[sel.value];
+  $('tLog').innerHTML = S.log.length ? S.log.map(l => '<div><span class="t">'+esc(mdhm(l.at)+':'+pad(U(l.at).getUTCSeconds()))+'</span> '+esc(l.msg)+'</div>').join('') : '<div>Nothing sent yet.</div>';
+}
+function changed(){ evaluate(); save(); render(); }
+function setClock(t){ S.clock = t; changed(); }
+
+let playTimer = null;
+function togglePlay(){
+  if(playTimer){ clearInterval(playTimer); playTimer = null; $('tPlay').textContent = '▶ Play'; save(); return; }
+  $('tPlay').textContent = '❚❚ Pause';
+  playTimer = setInterval(() => {
+    S.clock += 250 * (+$('tSpeed').value || 1);
+    const ch = evaluate();
+    if(ch || Math.floor(S.clock/MIN) !== lastMinute){ save(); render(); } else renderTest();
+  }, 250);
+}
+
+/* ================= events ================= */
+function openEvent(id, from){ ui.tab = 'events'; ui.eventId = id; ui.from = from||'events'; render(); $('main').scrollTop = 0; }
+const actions = {
+  tab(id){ ui.tab = id; ui.eventId = null; if(id==='calendar') ui.week = null; render(); if(id==='organizer') renderMain(); $('main').scrollTop = 0; },
+  open(id){ openEvent(id, 'events'); },
+  calOpen(id){ openEvent(id, 'calendar'); },
+  back(){ if(ui.from==='calendar'){ ui.tab='calendar'; } ui.eventId = null; render(); },
+  chip(id){ ui.filter = id; renderMain(); },
+  toggleSaved(){ S.savedOpen = !S.savedOpen; save(); renderMain(); },
+  import(){ ui.sheet = true; ui.impMsg = ''; renderSheet(); },
+  closeSheet(){ ui.sheet = false; renderSheet(); },
+  sample(){ showImportResult(importTimetable(DATA_CSV)); },
+  register(id){
+    const ev = byId(id); if(!ev || registerState(ev).disabled) return;
+    S.registered[id] = S.clock;
+    S.banners = S.banners.filter(b => b.eventId!==id); S.pending = S.pending.filter(p => p.eventId!==id);
+    toast('Registered'); changed();
+  },
+  remind(id){
+    const ev = byId(id); if(!ev) return;
+    if(S.reminders[id]){
+      delete S.reminders[id];
+      S.banners = S.banners.filter(b => b.eventId!==id); S.pending = S.pending.filter(p => p.eventId!==id);
+      toast('Reminder off');
+    } else {
+      if(remindState(ev).disabled) return;
+      const t = T(ev);
+      S.reminders[id] = { setAt:S.clock, openPlanned: S.clock < t.openAt, openSent:false, closeSent:false };
+      toast('Reminder set');
+    }
+    changed();
+  },
+  save(id){
+    const ev = byId(id); if(!ev) return;
+    if(S.saved[id]){ delete S.saved[id]; toast('Removed from saved'); }
+    else { if(saveState(ev).disabled) return; S.saved[id] = true; toast('Saved'); }
+    changed();
+  },
+  bannerOpen(key){
+    const b = S.banners.find(x => x.key===key); if(!b) return;
+    S.banners = S.banners.filter(x => x.key!==key); save(); openEvent(b.eventId, 'events');
+  },
+  bannerDismiss(key){ S.banners = S.banners.filter(x => x.key!==key); save(); renderBanners(); },
+  calPrev(){ ui.week = weekStart() - 7*DAY; renderMain(); },
+  calNext(){ ui.week = weekStart() + 7*DAY; renderMain(); },
+  calToday(){ ui.week = null; renderMain(); },
+  publish(){ publish(); },
+  tSet(){ const t = parseDT($('tInput').value); if(t!=null) setClock(t); },
+  tPreset(_, el){ setClock(+el.dataset.ms); },
+  tStep(_, el){ setClock(S.clock + (+el.dataset.ms)); },
+  tPlay(){ togglePlay(); },
+  tReset(){
+    if(playTimer) togglePlay();
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    S = freshState(); Object.assign(ui, { tab:'events', eventId:null, from:'events', filter:'all', week:null, sheet:false, impMsg:'' });
+    renderSheet(); save(); render(); toast('Demo reset');
+  }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if(!el || el.disabled) return;
+  const fn = actions[el.dataset.action]; if(fn){ e.preventDefault(); fn(el.dataset.id, el, e); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if(id==='tFile'){
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => showImportResult(importTimetable(r.result));
+    r.onerror = () => showImportResult("This file can't be read");
+    r.readAsText(f);
+  }
+  else if(id==='oSel') fillOrganizer(e.target.value);
+  else if(id==='tOffline'){ S.offline = e.target.checked; if(!S.offline) flushPending(); changed(); }
+  else if(id==='tNotifOff'){ S.notifOff = e.target.checked; changed(); }
+  else if(id==='tFullSel'){ $('tFull').checked = !!S.full[e.target.value]; }
+  else if(id==='tFull'){ const ev = $('tFullSel').value; if(e.target.checked) S.full[ev] = true; else delete S.full[ev]; changed(); }
+});
+
+if(window.innerWidth >= 900) $('testPanel').open = true;
+$('tInput').value = isoLocal(S.clock);
+evaluate(); save(); render();
+})();
+</script>
+</body>
+</html>
