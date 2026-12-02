@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Event Registration Reminder · Release one</title>
+<style>
+  :root{
+    --ink:#1d2330; --muted:#5f6b7d; --line:#e2e6ee; --bg:#f3f5f9; --card:#fff;
+    --accent:#2f5bd3; --accent-ink:#fff;
+    --open:#1f7a4a; --open-bg:#e2f4ea;
+    --soon:#a85a00; --soon-bg:#fff0d9;
+    --notopen:#3b5a8c; --notopen-bg:#e6edf8;
+    --closed:#6b7280; --closed-bg:#eceef2;
+    --class-bg:#e8eef7; --class-bd:#5b7db1;
+    --reg-bg:#e3f4e8; --reg-bd:#2e8b57;
+    --sav-bg:#fff4dc; --sav-bd:#c88a12;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;color:var(--ink);background:#dde2ea;}
+  .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:24px 12px;}
+  button{font:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed}
+
+  /* ---------- test panel ---------- */
+  .test{width:330px;background:#262b36;color:#e8ebf2;border-radius:14px;padding:16px;font-size:13px;}
+  .test h2{font-size:13px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.06em;color:#9fb0cc}
+  .test .note{color:#9aa3b5;font-size:12px;margin:0 0 12px}
+  .test .clock{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600;margin:6px 0 10px}
+  .test .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+  .test button,.test a.btn{background:#3a4152;color:#e8ebf2;border:1px solid #4a5268;border-radius:7px;padding:5px 8px;font-size:12px;text-decoration:none}
+  .test button.on{background:#4f74e3;border-color:#4f74e3}
+  .test input[type=datetime-local]{background:#1b1f28;color:#e8ebf2;border:1px solid #4a5268;border-radius:7px;padding:4px 6px;font:inherit;font-size:12px}
+  .test label.tg{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .test .log{background:#1b1f28;border-radius:8px;padding:8px;max-height:170px;overflow:auto;font-size:11.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+  .test .log div{border-bottom:1px solid #2c3240;padding:2px 0}
+  .test hr{border:0;border-top:1px solid #3a4152;margin:12px 0}
+
+  /* ---------- phone ---------- */
+  .phone{width:390px;height:820px;background:var(--bg);border-radius:36px;border:10px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .statusbar{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;background:var(--bg)}
+  #banners{flex:none}
+  .banner{margin:6px 10px 0;background:#1d2330;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .banner .b-body{flex:1;cursor:pointer;background:none;border:0;color:inherit;text-align:left;padding:0}
+  .banner .b-app{font-size:11px;color:#a9b4c8}
+  .banner .b-text{font-size:14px;font-weight:600;margin-top:2px}
+  .banner .b-x{background:none;border:0;color:#a9b4c8;font-size:18px;line-height:1;padding:0 2px}
+  main{flex:1;overflow:auto;padding:8px 14px 16px}
+  nav.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:#fff}
+  nav.tabs button{flex:1;background:none;border:0;padding:10px 0 14px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav.tabs button.cur{color:var(--accent);font-weight:600}
+  nav.tabs svg{width:22px;height:22px}
+  #toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1}
+
+  h1{font-size:24px;margin:6px 0 10px}
+  h2.sec{font-size:15px;margin:16px 0 8px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .head{display:flex;justify-content:space-between;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font-size:12.5px;color:var(--ink)}
+  .chip.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line)}
+  .ev{display:block;width:100%;text-align:left;cursor:pointer}
+  .ev .t{font-weight:650;font-size:15px;margin-bottom:4px}
+  .ev .m{font-size:13px;color:var(--muted);line-height:1.45}
+  .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:3px 8px;margin-top:7px}
+  .pill.open{color:var(--open);background:var(--open-bg)}
+  .pill.soon{color:var(--soon);background:var(--soon-bg)}
+  .pill.notopen{color:var(--notopen);background:var(--notopen-bg)}
+  .pill.closed{color:var(--closed);background:var(--closed-bg)}
+  .pill.na{color:var(--closed);background:#f5f6f8;border:1px dashed #c3c8d1}
+  details.saved{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+  details.saved summary{font-weight:600;font-size:14px;cursor:pointer}
+  .saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+  /* event page */
+  .back{background:none;border:0;color:var(--accent);padding:4px 0;font-size:14px}
+  .ep-title{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-top:4px}
+  .ep-title h1{margin:0;font-size:21px;line-height:1.25}
+  .ep-title .pill{margin-top:3px;flex:none;max-width:45%;text-align:center}
+  .regwin{font-size:13.5px;margin:6px 0 2px}
+  .countdown{font-size:13.5px;font-weight:650;color:var(--soon);margin:2px 0 10px}
+  .countdown.closed{color:var(--closed)}
+  .card h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .card p{margin:0;font-size:14px;line-height:1.5}
+  .sched{list-style:none;margin:0;padding:0}
+  .sched li{display:flex;gap:10px;font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+  .sched li:first-child{border-top:0}
+  .sched .tm{flex:none;width:92px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .actions{margin-top:6px}
+  .act{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px;font-size:15px;font-weight:650;border:1.5px solid var(--accent);background:#fff;color:var(--accent);width:100%}
+  .act svg{width:18px;height:18px;flex:none}
+  .act.reg{background:var(--accent);color:#fff}
+  .act.reg:disabled{background:#c9d0dc;border-color:#c9d0dc;color:#4b5563}
+  .act.done{background:var(--open-bg);border-color:var(--open);color:var(--open)}
+  .act:disabled{opacity:1}
+  .act.side:disabled{border-color:#c9d0dc;color:#7b8494}
+  .act.on{background:#eef2fd}
+  .pair{display:flex;gap:10px;margin-top:10px}
+  .remline{font-size:13px;line-height:1.5;margin-top:10px;background:#eef2fd;border-radius:10px;padding:9px 11px}
+  .warn{font-size:13px;margin-top:8px;background:#fff0d9;color:#7a4300;border-radius:10px;padding:9px 11px}
+
+  /* calendar */
+  .wk{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .wk button{background:#fff;border:1px solid var(--line);border-radius:8px;width:34px;height:30px;font-size:16px}
+  .wk .lbl{font-weight:650;font-variant-numeric:tabular-nums}
+  .days{display:flex;gap:4px;margin-bottom:10px}
+  .day{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:11.5px;text-align:center;color:var(--muted)}
+  .day b{display:block;font-size:15px;color:var(--ink)}
+  .day.cur{background:var(--ink);color:#cfd5e0;border-color:var(--ink)}
+  .day.cur b{color:#fff}
+  .day .dots{height:8px;display:flex;justify-content:center;gap:2px;margin-top:2px}
+  .dot{width:6px;height:6px;border-radius:3px}
+  .legend{display:flex;gap:12px;font-size:12px;margin:0 0 8px;color:var(--muted)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .tl{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .hr{position:absolute;left:0;right:0;border-top:1px solid #eef0f4;font-size:10.5px;color:#9aa3b2}
+  .hr span{position:absolute;left:6px;top:-7px;background:#fff;padding-right:4px;font-variant-numeric:tabular-nums}
+  .blk{position:absolute;border-radius:8px;padding:4px 6px;font-size:11.5px;line-height:1.3;overflow:hidden;border-left:4px solid;cursor:default;text-align:left}
+  .blk b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+  .blk.class{background:var(--class-bg);border-color:var(--class-bd)}
+  .blk.reg{background:var(--reg-bg);border-color:var(--reg-bd);cursor:pointer}
+  .blk.sav{background:var(--sav-bg);border:1.5px dashed var(--sav-bd);border-left:4px solid var(--sav-bd);cursor:pointer}
+  .infobar{background:#eef2fd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+  /* organizer */
+  form.org label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  form.org input,form.org textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+  form.org textarea{min-height:64px;resize:vertical}
+  .two{display:flex;gap:8px}.two>div{flex:1;min-width:0}
+  .formmsg{margin-top:10px;font-size:13.5px;border-radius:10px;padding:9px 11px}
+  .formmsg.err{background:#fde8e8;color:#9b1c1c}
+  .formmsg.ok{background:var(--open-bg);color:var(--open)}
+  .orgitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+
+  /* sheet */
+  #sheet{position:absolute;inset:0;background:rgba(15,20,30,.4);display:none;align-items:flex-end}
+  #sheet.show{display:flex}
+  .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px 26px}
+  .sheet h2{margin:0 0 6px;font-size:18px}
+  .sheet .btn{width:100%;margin-top:10px;padding:11px}
+  .filebtn{display:block;text-align:center;border:1.5px dashed var(--accent);color:var(--accent);border-radius:10px;padding:11px;font-weight:600;margin-top:12px;cursor:pointer}
+  .filebtn input{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="test" aria-label="Test controls">
+    <h2>Test controls</h2>
+    <p class="note">These are not part of the app. They run the simulated clock and the phone settings.</p>
+    <div class="clock" id="tClock"></div>
+    <div class="row">
+      <input type="datetime-local" id="tInput" step="1">
+      <button data-t="set">Set</button>
+    </div>
+    <div class="row" id="tJumps"></div>
+    <div class="row">
+      <button data-t="add" data-v="60000">+1 min</button>
+      <button data-t="add" data-v="3600000">+1 h</button>
+      <button data-t="add" data-v="86400000">+1 day</button>
+    </div>
+    <div class="row" id="tPlay">
+      <button data-t="play" data-v="0">⏸ Pause</button>
+      <button data-t="play" data-v="1">▶ 1×</button>
+      <button data-t="play" data-v="10">▶ 10×</button>
+      <button data-t="play" data-v="60">▶ 60×</button>
+    </div>
+    <hr>
+    <label class="tg"><input type="checkbox" id="tNotif"> Phone notifications on</label>
+    <label class="tg"><input type="checkbox" id="tOffline"> Phone offline</label>
+    <hr>
+    <h2>Notification log</h2>
+    <div class="log" id="tLog"></div>
+    <hr>
+    <h2>Test files</h2>
+    <div class="row">
+      <a class="btn" id="dlSample" download="sample-timetable.csv">Sample timetable .csv</a>
+      <a class="btn" id="dlSkip" download="timetable-one-missing-time.csv">.csv with 1 class missing time</a>
+    </div>
+    <hr>
+    <div class="row">
+      <button data-t="reopen">Close and reopen app</button>
+      <button data-t="reset">Reset demo</button>
+    </div>
+  </aside>
+
+  <div class="phone">
+    <div class="statusbar"><span id="sbTime"></span><span id="sbNet"></span></div>
+    <div id="banners" aria-live="polite"></div>
+    <main id="view"></main>
+    <div id="toast" role="status"></div>
+    <nav class="tabs">
+      <button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Events</button>
+      <button data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+      <button data-tab="organizer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Organizer</button>
+    </nav>
+    <div id="sheet"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Sample data (section 5). Nothing else is used.
+   ========================================================= */
+const DATA_CSV = `id,type,title,day,start,end,place,reg_opens,reg_closes,spots,registered,summary,agenda
+E01,event,Portfolio Building and Review,2026-12-09,12:30,16:00,Career Center Room 201,2026-12-02 10:00,2026-12-07 23:59,20,0,,
+E02,event,Resume Writing and Review,2026-12-05,18:30,20:00,Career Center Room 201,2026-11-20 10:00,2026-11-27 23:59,20,10,,
+E03,event,AI and the Content Industry talk,2026-12-04,12:30,14:00,Daiyong Building 314,2026-11-20 09:00,2026-12-02 23:59,30,18,Speakers from the industry share how AI is changing creation and production in the content industry and the careers and skills that come with it; includes a Q&A.,12:30–12:40 Check-in and opening; 12:40–13:20 Talk: how AI changes content creation; 13:20–13:50 Q&A; 13:50–14:00 Closing and group photo
+E04,event,Company visit: CC Tech,2026-12-09,13:30,17:00,CC Tech Building lobby (meet 10 minutes before the start),2026-11-25 09:00,2026-12-04 23:59,30,12,Visit a tech company office where staff introduce their teams and project process; time to talk with employees face to face.,13:30–13:45 Meet and check in; 13:45–14:30 Company and team introduction; 14:30–15:30 Office tour; 15:30–16:30 Talk with employees; 16:30–17:00 Q&A and close
+E05,event,Interview Skills Workshop,2026-12-19,10:30,16:00,Career Center Room 105,,,25,0,,
+E06,event,Study Abroad Info Session,2026-12-10,18:30,20:00,Library Auditorium,2026-11-23 10:00,2026-12-08 23:59,30,30,,
+E07,event,Film Week,2026-12-11,14:00,16:00,Student Association Hall,2026-11-23 09:00,2026-12-10 23:59,100,40,,
+E08,event,Spreadsheets for Business Workshop,2026-12-08,13:30,16:30,Computer Lab 3,2026-11-24 10:00,2026-12-05 23:59,40,38,,
+E09,event,Volunteer Fair,2026-12-12,10:00,15:00,Student Center Plaza,2026-11-20 10:00,2026-12-11 23:59,,64,,
+E10,event,Mock Interview Day,2026-12-15,09:00,12:00,Career Center Room 201,2026-12-07 06:00,2026-12-07 15:00,15,0,,
+E11,event,Design Thinking Workshop,2026-12-03,18:30,21:00,,2026-11-25 10:00,2026-11-30 23:59,25,20,,
+E12,event,Floral Design Workshop,2026-12-18,10:00,16:00,Arts Center Studio Kitchen,2026-12-09 09:00,2026-12-15 23:59,15,0,Make your own floral piece with a certified instructor who shows how to choose and pair flowers; no experience needed.,10:00–10:30 Check-in and instructor introduction; 10:30–12:00 Choosing and pairing flowers; 13:00–15:00 Making your floral piece; 15:00–16:00 Sharing and group photo
+E13,event,Club Showcase,2026-12-12,10:00,16:00,Student Center,2026-11-20 09:00,2026-12-10 23:59,200,50,,
+C01,class,Communication Theory,Mon,09:00,12:00,Communication Building 201,,,,,,
+C02,class,Digital Content Strategy,Tue,13:00,16:00,Communication Building 305,,,,,,
+C03,class,Research Methods,Wed,09:00,12:00,Communication Building 210,,,,,,
+C04,class,Media Practice,Thu,14:00,17:00,Media Lab 1,,,,,,
+C05,class,Industry Analysis,Fri,10:00,12:00,Management Building 401,,,,,,`;
+
+/* ---------- CSV + time helpers ---------- */
+function parseCSVLine(line){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(q){ if(c==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ out.push(cur); cur=''; }
+    else cur+=c;
+  }
+  out.push(cur); return out;
+}
+function dataRows(){
+  const lines=DATA_CSV.split('\n'); const h=parseCSVLine(lines[0]);
+  return lines.slice(1).map(l=>{const v=parseCSVLine(l);const o={};h.forEach((k,i)=>o[k]=(v[i]||'').trim());return o;});
+}
+function initialEvents(){
+  return dataRows().filter(r=>r.type==='event').map(r=>({
+    id:r.id, title:r.title, date:r.day, start:r.start, end:r.end, place:r.place,
+    opens:r.reg_opens||null, closes:r.reg_closes||null,
+    spots:r.spots===''?null:Number(r.spots), taken:r.registered===''?0:Number(r.registered),
+    summary:r.summary||'', agenda:r.agenda?r.agenda.split(';').map(s=>s.trim()).filter(Boolean):[]
+  }));
+}
+function sampleTimetableCSV(){
+  return 'day,start,end,course name\n'+dataRows().filter(r=>r.type==='class').map(r=>[r.day,r.start,r.end,r.title].join(',')).join('\n');
+}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const H=3600000, MIN=60000;
+function ms(s){ // "YYYY-MM-DD HH:MM" in local time
+  if(!s) return null;
+  const [d,t='00:00']=s.split(' '); const [y,m,dd]=d.split('-').map(Number); const [h,mi]=t.split(':').map(Number);
+  return new Date(y,m-1,dd,h,mi).getTime();
+}
+const pad=n=>String(n).padStart(2,'0');
+function fmt(t){ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtSec(t){ const d=new Date(t); return `${DOW[d.getDay()]} ${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function md(s){ return fmt(ms(s)); }
+function dayNum(t){ const d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
+function dayDiff(a,b){ return dayNum(b)-dayNum(a); }
+function evDateText(e){ const d=new Date(ms(e.date)); return `${d.getMonth()+1}/${d.getDate()} (${DOW[d.getDay()]}) ${e.start}–${e.end}`; }
+function toLocalInput(t){ const d=new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- state ---------- */
+const START_NOW = ms('2026-11-30 20:00');
+function freshState(){
+  return { now:START_NOW, events:initialEvents(), reminders:{}, saved:{}, registered:{}, classes:[],
+           notifOn:true, offline:false, firedOpen:{}, firedClose:{}, banners:[], log:[] };
+}
+const STORE_KEY='campus-reminder-r1-v3';
+let S = freshState();
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ S=Object.assign(freshState(), JSON.parse(raw)); } }catch(e){}
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){} }
+const ev = id => S.events.find(e=>e.id===id);
+
+/* ---------- derived values ---------- */
+function regEnd(e){ return ms(e.closes)+MIN; }          // 23:59 means "through the end of that minute"
+function closeNotifyAt(e){ return regEnd(e)-12*H; }      // 12/7 23:59 -> 12/7 12:00
+function status(e, now=S.now){
+  const o=ms(e.opens), c=ms(e.closes);
+  if(o==null||c==null) return {k:'na', label:'Registration time not announced', badge:'Not announced'};
+  if(now<o) return {k:'notopen', label:'Not open yet · Opens '+md(e.opens), badge:'Not open yet'};
+  if(now>=c+MIN) return {k:'closed', label:'Closed', badge:'Closed'};
+  if(dayDiff(now,c)<=3){ const l='Closing soon · '+md(e.closes); return {k:'soon', label:l, badge:l}; }
+  return {k:'open', label:'Open', badge:'Open'};
+}
+function isOpen(e){ const k=status(e).k; return k==='open'||k==='soon'; }
+function spotsLeft(e){ return e.spots==null?null:Math.max(0, e.spots-e.taken-(S.registered[e.id]?1:0)); }
+function isFull(e){ return e.spots!=null && spotsLeft(e)<=0; }
+function eventEnded(e){ return S.now>=ms(e.date+' '+e.end); }
+function countdown(e){
+  const st=status(e);
+  if(st.k==='closed') return {text:'Closed '+md(e.closes), closed:true};
+  if(st.k!=='open'&&st.k!=='soon') return null;
+  const left=regEnd(e)-S.now;
+  if(left<H) return {text:`Closes in ${Math.max(1,Math.ceil(left/MIN))} min (${e.closes.slice(11)})`};
+  const d=dayDiff(S.now, ms(e.closes));
+  if(d===0) return {text:'Closes today at '+e.closes.slice(11)};
+  return {text:`Closes in ${d} day${d>1?'s':''} (${md(e.closes)})`};
+}
+function reminderLine(e){
+  const o=ms(e.opens), end=regEnd(e), cn=closeNotifyAt(e), longEnough=end-o>=12*H;
+  const parts=[];
+  if(S.now<o) parts.push(`at ${fmt(o)} when registration opens`);
+  if(longEnough && S.now<cn) parts.push(`at ${fmt(cn)} if you haven't registered`);
+  if(!parts.length) return `Registration closes ${md(e.closes)}. There is no reminder left to send.`;
+  return "We'll notify you in the app "+parts.join(', and ')+'.';
+}
+
+/* ---------- notifications: the only things the app does on its own ---------- */
+function logLine(text){ S.log.unshift({at:S.now,text}); S.log=S.log.slice(0,40); }
+function deliver(e, kind, t){
+  const text = kind==='open' ? `${e.title}: registration is open now.` : `${e.title} closes tonight at ${e.closes.slice(11)}`;
+  const flags = kind==='open'?S.firedOpen:S.firedClose;
+  if(!S.notifOn){ flags[e.id]={s:'missed',t}; logLine(`Missed (notifications off): ${text}`); return; }
+  flags[e.id]={s:'sent',t};
+  S.banners=S.banners.filter(b=>!(b.id===e.id&&b.kind===kind));
+  S.banners.push({id:e.id, kind, text});
+  logLine(`Delivered: ${text}`);
+}
+function removeBanner(id,kind){ S.banners=S.banners.filter(b=>!(b.id===id&&b.kind===kind)); }
+/* Each flag remembers the trigger time it was settled at ({s, t}).
+   It is cleared only when the test clock goes back before that moment (so a test run can be repeated).
+   If the organizer moves a time after a notification was sent, the flag stays: nothing is sent twice. */
+function flagStale(f){ return f && typeof f==='object' && S.now<f.t; }
+function check(){
+  let changed=false;
+  for(const e of S.events){
+    const id=e.id, o=ms(e.opens), c=ms(e.closes);
+    if(o==null||c==null) continue;
+    const end=c+MIN, cn=end-12*H;
+    for(const [flags,kind] of [[S.firedOpen,'open'],[S.firedClose,'close']]){
+      if(flags[id] && (typeof flags[id]!=='object' || flagStale(flags[id]))){ delete flags[id]; removeBanner(id,kind); changed=true; }
+    }
+    // Opening notification (S11)
+    if(S.now>=o && S.reminders[id] && !S.firedOpen[id]){
+      if(S.now>=end || S.registered[id]){ S.firedOpen[id]={s:'skipped',t:o}; changed=true; }
+      else if(!S.offline){ deliver(e,'open',o); changed=true; }
+    }
+    // Closing notification, 12 hours before (S12)
+    if(S.now>=cn && S.reminders[id] && !S.firedClose[id]){
+      const why = S.registered[id]?'already registered' : (end-o<12*H)?'window shorter than 12 hours' : isFull(e)?'event full' : (S.now>=end)?'registration closed' : null;
+      if(why){ S.firedClose[id]={s:'skipped',t:cn}; logLine(`Skipped closing reminder for ${e.title} (${why})`); changed=true; }
+      else if(!S.offline){ deliver(e,'close',cn); changed=true; }
+    }
+  }
+  // Banners stay until tapped or dismissed, only while registration is still open.
+  const before=S.banners.length;
+  S.banners=S.banners.filter(b=>{ const e=ev(b.id); return e && e.closes && S.now<regEnd(e); });
+  if(S.banners.length!==before) changed=true;
+  return changed;
+}
+
+/* ---------- timetable import (S04) ---------- */
+const DAYMAP={sun:'Sun',sunday:'Sun',mon:'Mon',monday:'Mon',tue:'Tue',tues:'Tue',tuesday:'Tue',wed:'Wed',wednesday:'Wed',thu:'Thu',thur:'Thu',thurs:'Thu',thursday:'Thu',fri:'Fri',friday:'Fri',sat:'Sat',saturday:'Sat'};
+const TIME_RE=/^([01]?\d|2[0-3]):[0-5]\d$/;
+function normTime(t){ t=(t||'').trim(); if(!TIME_RE.test(t)) return null; const [h,m]=t.split(':'); return pad(+h)+':'+m; }
+function importTimetable(text){
+  if(typeof text!=='string' || /\u0000/.test(text)) return {error:true};
+  const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length) return {error:true};
+  let rows=lines.map(parseCSVLine);
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  let idx;
+  if(h.includes('type')&&h.includes('title')&&h.includes('day')){
+    idx={day:h.indexOf('day'),start:h.indexOf('start'),end:h.indexOf('end'),name:h.indexOf('title'),type:h.indexOf('type')}; rows=rows.slice(1);
+  } else if(h.includes('day')&&h.includes('start')){
+    idx={day:h.indexOf('day'),start:h.indexOf('start'),end:h.indexOf('end'),name:h.findIndex(x=>/course|name|title|class/.test(x)),type:-1}; rows=rows.slice(1);
+  } else idx={day:0,start:1,end:2,name:3,type:-1};
+  if(idx.name<0||idx.end<0||idx.start<0) return {error:true};
+  const ok=[]; let skipped=0;
+  for(const r of rows){
+    if(idx.type>=0 && (r[idx.type]||'').trim().toLowerCase()!=='class') continue;
+    const day=DAYMAP[(r[idx.day]||'').trim().toLowerCase()];
+    const name=(r[idx.name]||'').trim();
+    const s=normTime(r[idx.start]), e=normTime(r[idx.end]);
+    if(!day && !name) continue;
+    if(day && name && s && e && e>s) ok.push({day,start:s,end:e,name});
+    else skipped++;
+  }
+  if(!ok.length && !skipped) return {error:true};
+  for(const c of ok){
+    if(!S.classes.some(x=>x.day===c.day&&x.start===c.start&&x.end===c.end&&x.name===c.name)) S.classes.push(c);
+  }
+  let msg=`${ok.length} class${ok.length===1?'':'es'} imported`;
+  if(skipped) msg+=` · ${skipped} class${skipped===1?'':'es'} skipped`;
+  return {msg, imported:ok.length, skipped};
+}
+
+/* ---------- organizer publish (S22) ---------- */
+function publishEvent(f, editId){
+  const title=(f.title||'').trim();
+  if(!title||!f.date||!f.start||!f.end) return {error:'Enter a title, date, start time and end time.'};
+  if(f.end<=f.start) return {error:'End time must be after start time.'};
+  const opens=f.opens?f.opens.replace('T',' ').slice(0,16):null;
+  const closes=f.closes?f.closes.replace('T',' ').slice(0,16):null;
+  if(!!opens!==!!closes) return {error:'Enter both the opening and closing times, or leave both empty.'};
+  if(opens && ms(closes)<=ms(opens)) return {error:'Closing time must be after opening time'};
+  let spots=null;
+  if(String(f.spots||'').trim()!==''){ spots=Number(f.spots); if(!Number.isInteger(spots)||spots<1) return {error:'Spots must be a whole number, or leave it empty for no limit.'}; }
+  const agenda=(f.agenda||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  let e = editId ? ev(editId) : S.events.find(x=>x.title.toLowerCase()===title.toLowerCase() && x.date===f.date);
+  if(!e){
+    const n=Math.max(...S.events.map(x=>+x.id.slice(1)))+1;
+    e={id:'E'+pad(n), taken:0}; S.events.push(e);
+  }
+  Object.assign(e,{title,date:f.date,start:f.start,end:f.end,place:(f.place||'').trim(),opens,closes,spots,summary:(f.summary||'').trim(),agenda});
+  return {event:e};
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+if(typeof document!=='undefined'){
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const UI={tab:'events', page:null, filter:'all', calStart:null, calDay:null, orgEdit:null, orgMsg:null, savedOpen:true};
+let playing=0, lastMinute=null;
+
+const ICON={
+  reg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  markOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+};
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1900); }
+
+/* ---- test panel ---- */
+const JUMPS=['2026-11-30 20:00','2026-12-02 09:55','2026-12-02 10:00','2026-12-04 10:00','2026-12-07 09:00','2026-12-07 11:59','2026-12-07 12:00','2026-12-07 23:30'];
+$('#tJumps').innerHTML=JUMPS.map(j=>`<button data-t="jump" data-v="${j}">${md(j)}</button>`).join('');
+$('#dlSample').href='data:text/csv;charset=utf-8,'+encodeURIComponent(sampleTimetableCSV());
+$('#dlSkip').href='data:text/csv;charset=utf-8,'+encodeURIComponent(sampleTimetableCSV()+'\nSat,,,Weekend Seminar');
+function renderTest(){
+  $('#tClock').textContent=fmtSec(S.now);
+  if(document.activeElement!==$('#tInput')) $('#tInput').value=toLocalInput(S.now);
+  $('#tNotif').checked=S.notifOn; $('#tOffline').checked=S.offline;
+  document.querySelectorAll('#tPlay button').forEach(b=>b.classList.toggle('on', +b.dataset.v===playing));
+  $('#tLog').innerHTML=S.log.length?S.log.map(l=>`<div>${esc(fmtSec(l.at))} · ${esc(l.text)}</div>`).join(''):'<div>Nothing yet.</div>';
+  const d=new Date(S.now); $('#sbTime').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('#sbNet').textContent=(S.offline?'Offline':'Online')+(S.notifOn?'':' · Notifications off');
+}
+function setClock(t){ S.now=t; afterClock(true); }
+function afterClock(force){
+  const changed=check();
+  const minute=Math.floor(S.now/MIN);
+  if(force||changed||minute!==lastMinute){ lastMinute=minute; save(); render(); }
+  else renderTest();
+}
+document.querySelector('.test').addEventListener('click',ev2=>{
+  const b=ev2.target.closest('[data-t]'); if(!b) return;
+  const t=b.dataset.t, v=b.dataset.v;
+  if(t==='jump') setClock(ms(v));
+  if(t==='add') setClock(S.now+Number(v));
+  if(t==='set'){ const val=$('#tInput').value; if(val){ const [d,tm]=val.split('T'); const [hh,mm,ss='0']=tm.split(':'); setClock(ms(d+' '+hh+':'+mm)+Number(ss)*1000); } }
+  if(t==='play'){ playing=Number(v); renderTest(); }
+  if(t==='reopen'){ save(); location.reload(); }
+  if(t==='reset'){ S=freshState(); playing=0; Object.assign(UI,{tab:'events',page:null,filter:'all',calStart:null,calDay:null,orgEdit:null,orgMsg:null}); save(); render(true); toast('Demo reset'); }
+});
+$('#tNotif').addEventListener('change',e=>{ S.notifOn=e.target.checked; afterClock(true); });
+$('#tOffline').addEventListener('change',e=>{ S.offline=e.target.checked; afterClock(true); });
+setInterval(()=>{ if(!playing) return; S.now+=250*playing; afterClock(false); },250);
+
+/* ---- banners ---- */
+function renderBanners(){
+  $('#banners').innerHTML=S.banners.map((b,i)=>`
+    <div class="banner"><button class="b-body" data-banner="${i}"><div class="b-app">Campus Events · Reminder</div><div class="b-text">${esc(b.text)}</div></button>
+    <button class="b-x" data-dismiss="${i}" aria-label="Dismiss">×</button></div>`).join('');
+}
+$('#banners').addEventListener('click',e=>{
+  const open=e.target.closest('[data-banner]'), dis=e.target.closest('[data-dismiss]');
+  if(dis){ S.banners.splice(+dis.dataset.dismiss,1); save(); renderBanners(); return; }
+  if(open){ const b=S.banners[+open.dataset.banner]; S.banners.splice(+open.dataset.banner,1); save(); UI.tab='events'; UI.page=b.id; render(true); view.scrollTop=0; }
+});
+
+/* ---- render ---- */
+function render(force){
+  renderTest(); renderBanners();
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('cur',b.dataset.tab===UI.tab));
+  if(UI.tab==='organizer' && !force && view.querySelector('form.org')) { renderOrgList(); return; }
+  const top=view.scrollTop;
+  if(UI.tab==='events') view.innerHTML = UI.page ? eventPage(ev(UI.page)) : eventList();
+  else if(UI.tab==='calendar') view.innerHTML=calendar();
+  else { view.innerHTML=organizer(); fillOrgForm(); }
+  view.scrollTop=top;
+}
+
+function pillHTML(st,text){ return `<span class="pill ${st.k}">${esc(text||st.label)}</span>`; }
+function eventCard(e){
+  const st=status(e);
+  return `<button class="card ev" data-open="${e.id}">
+    <div class="t">${esc(e.title)}</div>
+    <div class="m">${esc(evDateText(e))}<br>${esc(e.place||'Place to be announced')}</div>
+    ${pillHTML(st)}</button>`;
+}
+function eventList(){
+  const upcoming=S.events.filter(e=>!eventEnded(e)).sort((a,b)=>ms(a.date+' '+a.start)-ms(b.date+' '+b.start));
+  const counts={all:upcoming.length,notopen:0,open:0,soon:0,closed:0};
+  upcoming.forEach(e=>{const k=status(e).k; if(k in counts) counts[k]++;});
+  const chips=[['all','All'],['notopen','Not open yet'],['open','Open'],['soon','Closing soon'],['closed','Closed']];
+  const shown=UI.filter==='all'?upcoming:upcoming.filter(e=>status(e).k===UI.filter);
+  const saved=S.events.filter(e=>S.saved[e.id]);
+  return `
+    <div class="head"><h1>Events</h1><button class="btn" data-act="import">Import timetable</button></div>
+    <details class="saved" ${UI.savedOpen?'open':''} data-saved>
+      <summary>My saved events (${saved.length})</summary>
+      ${saved.length?saved.map(e=>`<button class="saved-item" data-open="${e.id}"><span>${esc(e.title)}<br><span class="muted small">${esc(evDateText(e))}</span></span>${pillHTML(status(e))}</button>`).join('')
+        :'<p class="muted small" style="margin:8px 0 2px">Nothing saved yet. Tap Save on an event page.</p>'}
+    </details>
+    ${upcoming.length?`<div class="chips" role="tablist">${chips.map(([k,l])=>`<button class="chip ${UI.filter===k?'cur':''}" data-filter="${k}">${l} ${counts[k]}</button>`).join('')}</div>`:''}
+    ${!upcoming.length?'<div class="empty">No upcoming events yet</div>'
+      : shown.length?shown.map(eventCard).join('') : '<div class="empty">No events with this status right now.</div>'}`;
+}
+
+function eventPage(e){
+  if(!e){ UI.page=null; return eventList(); }
+  const st=status(e), cd=countdown(e), reg=!!S.registered[e.id], rem=!!S.reminders[e.id], sav=!!S.saved[e.id];
+  const full=isFull(e);
+  // Register button (S17)
+  let regLabel='Register', regDis=false, regCls='act reg';
+  if(reg){ regLabel='Registered'; regDis=true; regCls='act reg done'; }
+  else if(st.k==='na'){ regLabel='Opens: not announced'; regDis=true; }
+  else if(st.k==='notopen'){ regLabel='Opens '+md(e.opens); regDis=true; }
+  else if(st.k==='closed'){ regLabel='Closed '+md(e.closes); regDis=true; }
+  else if(full){ regLabel='Full'; regDis=true; }
+  // Remind me button (S10)
+  let remLabel=rem?'Reminder set':'Remind me', remDis=false;
+  if(st.k==='closed'){ remLabel='Registration closed'; remDis=true; }
+  else if(st.k==='na'){ remLabel='Opening time not announced'; remDis=true; }
+  const showRem=!reg;
+  return `
+    <button class="back" data-act="back">‹ Events</button>
+    <div class="ep-title"><h1>${esc(e.title)}</h1>${pillHTML(st,st.badge)}</div>
+    <div class="regwin">${e.opens&&e.closes?`Registration: ${esc(md(e.opens))} – ${esc(md(e.closes))}`:'Registration time not announced'}</div>
+    ${cd?`<div class="countdown ${cd.closed?'closed':''}">${esc(cd.text)}</div>`:'<div style="height:8px"></div>'}
+    <div class="card"><h3>Event time</h3><p>${esc(evDateText(e))} · ${e.spots==null?'No limit':`${e.spots} spots · ${spotsLeft(e)} of ${e.spots} spots left`}</p>
+      <h3 style="margin-top:10px">Place</h3><p>${esc(e.place||'Place to be announced')}</p></div>
+    ${e.summary?`<div class="card"><h3>Summary</h3><p>${esc(e.summary)}</p></div>`:''}
+    ${e.agenda&&e.agenda.length?`<div class="card"><h3>Schedule</h3><ul class="sched">${e.agenda.map(r=>{const i=r.indexOf(' ');return `<li><span class="tm">${esc(i>0?r.slice(0,i):'')}</span><span>${esc(i>0?r.slice(i+1):r)}</span></li>`;}).join('')}</ul></div>`:''}
+    <div class="actions">
+      <button class="${regCls}" data-act="register" ${regDis?'disabled':''}>${ICON.reg}${esc(regLabel)}</button>
+      <div class="pair">
+        ${showRem?`<button class="act side ${rem&&!remDis?'on':''}" data-act="remind" ${remDis?'disabled':''} aria-pressed="${rem}">${ICON.bell}${esc(remLabel)}</button>`:''}
+        <button class="act side ${sav?'on':''}" data-act="save" aria-pressed="${sav}">${sav?ICON.markOn:ICON.mark}${sav?'Saved':'Save'}</button>
+      </div>
+      ${rem&&showRem&&!remDis?`<div class="remline">${esc(reminderLine(e))}</div>`:''}
+      ${rem&&showRem&&!remDis&&!S.notifOn?`<div class="warn">Turn on notifications, or you won't get this reminder.</div>`:''}
+    </div>`;
+}
+
+/* ---- calendar (S21) ---- */
+function weekStartOf(t){ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()).getTime(); }
+function itemsForDay(dayT){
+  const d=new Date(dayT), dow=DOW[d.getDay()], iso=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};
+  const items=[];
+  S.classes.filter(c=>c.day===dow).forEach(c=>items.push({kind:'class',label:'Class',title:c.name,start:c.start,end:c.end,s:toMin(c.start),e:toMin(c.end)}));
+  S.events.filter(e=>e.date===iso && (S.registered[e.id]||S.saved[e.id])).forEach(e=>{
+    const r=!!S.registered[e.id];
+    items.push({kind:r?'reg':'sav',label:r?'Registered':'Saved',title:e.title,start:e.start,end:e.end,s:toMin(e.start),e:toMin(e.end),id:e.id});
+  });
+  return items;
+}
+function layout(items){
+  items.sort((a,b)=>a.s-b.s||b.e-a.e);
+  const clusters=[]; let cur=[], curEnd=-1;
+  for(const it of items){ if(cur.length && it.s>=curEnd){ clusters.push(cur); cur=[]; curEnd=-1; } cur.push(it); curEnd=Math.max(curEnd,it.e); }
+  if(cur.length) clusters.push(cur);
+  for(const cl of clusters){ const cols=[]; for(const it of cl){ let i=cols.findIndex(end=>end<=it.s); if(i<0){ i=cols.length; cols.push(0);} cols[i]=it.e; it.col=i; } cl.forEach(it=>it.n=cols.length); }
+  return items;
+}
+function calendar(){
+  if(UI.calStart==null){ UI.calStart=weekStartOf(S.now); UI.calDay=new Date(S.now).getDay(); }
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(UI.calStart); return new Date(d.getFullYear(),d.getMonth(),d.getDate()+i).getTime();});
+  const a=new Date(days[0]), b=new Date(days[6]);
+  const label=`${pad(a.getMonth()+1)}/${pad(a.getDate())}–${pad(b.getMonth()+1)}/${pad(b.getDate())}`;
+  const colors={class:'var(--class-bd)',reg:'var(--reg-bd)',sav:'var(--sav-bd)'};
+  const dayT=days[UI.calDay], items=layout(itemsForDay(dayT));
+  const H0=8, H1=22, PX=46;
+  const hours=[...Array(H1-H0+1)].map((_,i)=>`<div class="hr" style="top:${i*PX}px"><span>${pad(H0+i)}:00</span></div>`).join('');
+  const blocks=items.map(it=>{
+    const top=Math.max(0,(it.s-H0*60)/60*PX), h=Math.max(22,(Math.min(it.e,H1*60)-Math.max(it.s,H0*60))/60*PX-2);
+    return `<div class="blk ${it.kind}" ${it.id?`data-open="${it.id}" role="button"`:''} style="top:${top}px;height:${h}px;left:calc(48px + (100% - 54px) * ${it.col} / ${it.n});width:calc((100% - 54px) / ${it.n} - 4px)">
+      <b>${it.label}</b>${esc(it.title)}<br>${it.start}–${it.end}</div>`;
+  }).join('');
+  const d=new Date(dayT);
+  return `<h1>Calendar</h1>
+    ${S.classes.length?'':`<div class="infobar"><span>Import your timetable to see your classes</span><button class="btn" data-act="import">Import</button></div>`}
+    <div class="wk"><button data-act="wkprev" aria-label="Previous week">‹</button><span class="lbl">${label}</span><button data-act="wknext" aria-label="Next week">›</button></div>
+    <div class="days">${days.map((t,i)=>{const dd=new Date(t); const its=itemsForDay(t);
+      return `<button class="day ${i===UI.calDay?'cur':''}" data-day="${i}">${DOW[dd.getDay()]}<b>${dd.getDate()}</b><div class="dots">${its.slice(0,4).map(x=>`<span class="dot" style="background:${colors[x.kind]}"></span>`).join('')}</div></button>`;}).join('')}</div>
+    <div class="legend"><span><span class="sw" style="background:var(--class-bg);border:2px solid var(--class-bd)"></span>Class</span><span><span class="sw" style="background:var(--reg-bg);border:2px solid var(--reg-bd)"></span>Registered</span><span><span class="sw" style="background:var(--sav-bg);border:2px dashed var(--sav-bd)"></span>Saved</span></div>
+    <div class="small muted" style="margin-bottom:6px">${DOW[d.getDay()]} ${d.getMonth()+1}/${d.getDate()}${items.length?'':' · nothing scheduled'}</div>
+    <div class="tl" style="height:${(H1-H0)*PX+8}px">${hours}${blocks}</div>`;
+}
+
+/* ---- organizer (S22) ---- */
+function organizer(){
+  return `<h1>Organizer</h1>
+    <p class="muted small" style="margin-top:-4px">Post an event and its registration window. Students who set a reminder get a notification when registration opens and 12 hours before it closes.</p>
+    <div class="card">
+      <div class="head"><h2 class="sec" style="margin:0">${UI.orgEdit?`Edit ${esc(UI.orgEdit)}`:'New event'}</h2>${UI.orgEdit?'<button class="btn" type="button" data-act="orgnew">New event</button>':''}</div>
+      <form class="org" novalidate>
+        <label for="f-title">Title</label><input id="f-title" name="title">
+        <div class="two"><div><label for="f-date">Date</label><input id="f-date" name="date" type="date"></div></div>
+        <div class="two"><div><label for="f-start">Start</label><input id="f-start" name="start" type="time"></div><div><label for="f-end">End</label><input id="f-end" name="end" type="time"></div></div>
+        <label for="f-place">Place</label><input id="f-place" name="place">
+        <label for="f-opens">Registration opens</label><input id="f-opens" name="opens" type="datetime-local">
+        <label for="f-closes">Registration closes</label><input id="f-closes" name="closes" type="datetime-local">
+        <label for="f-spots">Spots (leave empty for no limit)</label><input id="f-spots" name="spots" type="number" min="1" step="1">
+        <label for="f-summary">Summary</label><textarea id="f-summary" name="summary"></textarea>
+        <label for="f-agenda">Schedule (one row per line, e.g. "12:30–12:40 Check-in")</label><textarea id="f-agenda" name="agenda"></textarea>
+        <button class="btn primary" style="width:100%;margin-top:12px;padding:11px" type="submit">Publish</button>
+        <div id="orgMsg"></div>
+      </form>
+    </div>
+    <h2 class="sec">Posted events</h2>
+    <div class="card" id="orgList"></div>`;
+}
+function renderOrgList(){
+  const el=$('#orgList'); if(!el) return;
+  el.innerHTML=S.events.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(e=>`<div class="orgitem"><span><b>${esc(e.title)}</b><br><span class="muted">${esc(evDateText(e))}</span><br>${pillHTML(status(e))}</span><button class="btn" data-edit="${e.id}">Edit</button></div>`).join('');
+  el.firstElementChild && (el.firstElementChild.style.borderTop='0');
+  const m=$('#orgMsg'); if(m) m.innerHTML=UI.orgMsg?`<div class="formmsg ${UI.orgMsg.ok?'ok':'err'}">${esc(UI.orgMsg.text)}</div>`:'';
+}
+function fillOrgForm(){
+  const f=view.querySelector('form.org'); const e=UI.orgEdit?ev(UI.orgEdit):null;
+  const set=(n,v)=>{ f.elements[n].value=v||''; };
+  if(e){ set('title',e.title); set('date',e.date); set('start',e.start); set('end',e.end); set('place',e.place);
+    set('opens',e.opens?e.opens.replace(' ','T'):''); set('closes',e.closes?e.closes.replace(' ','T'):'');
+    set('spots',e.spots==null?'':e.spots); set('summary',e.summary); set('agenda',(e.agenda||[]).join('\n')); }
+  renderOrgList();
+}
+view.addEventListener('submit',e=>{
+  if(!e.target.matches('form.org')) return;
+  e.preventDefault();
+  const fd=Object.fromEntries(new FormData(e.target).entries());
+  const r=publishEvent(fd, UI.orgEdit);
+  if(r.error){ UI.orgMsg={ok:false,text:r.error}; renderOrgList(); return; }
+  UI.orgEdit=r.event.id;
+  check(); save();
+  UI.orgMsg={ok:true,text:`Published ${r.event.id}. Students see: ${status(r.event).label}`};
+  render(true);
+});
+
+/* ---- import sheet ---- */
+function openImport(){
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="sheet" role="dialog" aria-label="Import timetable">
+    <h2>Import timetable</h2>
+    <p class="muted small" style="margin:0">Choose a .csv file with day, start, end and course name.</p>
+    <label class="filebtn">Choose .csv file<input type="file" accept=".csv,text/csv" id="ttFile"></label>
+    <button class="btn primary" data-act="sample">Use sample timetable (C01–C05)</button>
+    <div id="ttMsg"></div>
+    <button class="btn" data-act="closesheet">Close</button></div>`;
+  sh.classList.add('show');
+}
+function doImport(text){
+  const r=importTimetable(text);
+  if(r.error){ $('#ttMsg').innerHTML=`<div class="formmsg err">This file can't be read</div>`; toast("This file can't be read"); return; }
+  save(); $('#sheet').classList.remove('show'); toast(r.msg); render(true);
+}
+$('#sheet').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');
+  if(e.target.id==='sheet' || (a&&a.dataset.act==='closesheet')) $('#sheet').classList.remove('show');
+  else if(a&&a.dataset.act==='sample') doImport(sampleTimetableCSV());
+});
+$('#sheet').addEventListener('change',e=>{
+  if(e.target.id!=='ttFile'||!e.target.files[0]) return;
+  const rd=new FileReader(); rd.onload=()=>doImport(rd.result); rd.onerror=()=>doImport(null); rd.readAsText(e.target.files[0]);
+});
+
+/* ---- app clicks ---- */
+document.querySelector('nav.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]'); if(!b) return;
+  UI.tab=b.dataset.tab; if(UI.tab==='events') UI.page=null; UI.orgMsg=null; render(true); view.scrollTop=0;
+});
+view.addEventListener('toggle',e=>{ if(e.target.matches('[data-saved]')) UI.savedOpen=e.target.open; },true);
+view.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){ UI.tab='events'; UI.page=o.dataset.open; render(true); view.scrollTop=0; return; }
+  const f=e.target.closest('[data-filter]'); if(f){ UI.filter=f.dataset.filter; render(true); return; }
+  const d=e.target.closest('[data-day]'); if(d){ UI.calDay=+d.dataset.day; render(true); return; }
+  const ed=e.target.closest('[data-edit]'); if(ed){ UI.orgEdit=ed.dataset.edit; UI.orgMsg=null; render(true); view.scrollTop=0; return; }
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  const act=a.dataset.act, id=UI.page, E=id&&ev(id);
+  if(act==='back'){ UI.page=null; render(true); }
+  else if(act==='import') openImport();
+  else if(act==='wkprev'||act==='wknext'){ const s=new Date(UI.calStart); UI.calStart=new Date(s.getFullYear(),s.getMonth(),s.getDate()+(act==='wknext'?7:-7)).getTime(); render(true); }
+  else if(act==='orgnew'){ UI.orgEdit=null; UI.orgMsg=null; render(true); }
+  else if(act==='register' && E && isOpen(E) && !isFull(E) && !S.registered[id]){
+    S.registered[id]=true; save(); render(true); toast('Registered');
+  }
+  else if(act==='remind' && E){
+    if(S.reminders[id]){ delete S.reminders[id]; delete S.firedOpen[id]; delete S.firedClose[id]; removeBanner(id,'open'); removeBanner(id,'close'); save(); render(true); toast('Reminder turned off'); }
+    else {
+      S.reminders[id]=true;
+      // Only notify about moments still ahead; never send one for a moment already passed.
+      if(S.now>=ms(E.opens)) S.firedOpen[id]={s:'before',t:ms(E.opens)};
+      if(S.now>=closeNotifyAt(E)) S.firedClose[id]={s:'before',t:closeNotifyAt(E)};
+      save(); render(true); toast('Reminder set');
+    }
+  }
+  else if(act==='save' && E){
+    if(S.saved[id]){ delete S.saved[id]; toast('Removed from saved'); } else { S.saved[id]=true; toast('Saved'); }
+    save(); render(true);
+  }
+});
+
+/* ---- start ---- */
+load(); check(); lastMinute=Math.floor(S.now/MIN); save(); render(true);
+}
+</script>
+</body>
+</html>
